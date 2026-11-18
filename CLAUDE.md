@@ -96,3 +96,18 @@ Phase 6 - Report:
 - Cite links for every external fact in docs/.
 - Commit to git at the end of each phase with a clear message. .gitignore must include data/, venv/, and .env.
 - If something doesn't fit the timeline, tell me what to cut instead of doing a rushed version.
+
+## Project notes (added by Claude, verified 2026-11-17)
+- Approved plan and decisions: `plans/project_plan.md`. Key ones:
+  - project = PID
+  - primary slip baseline = first dashboard forecast; legacy original dates are the secondary measure
+  - exposures over the as-planned window, as rates
+  - regression on all tracked PIDs with 2+ forecasts, plus reporting-year dummies
+  - deployment files in a tracked `app_data/` folder
+  - permit factors use data from 2022 on
+- Python: `python` isn't on PATH in PowerShell. The venv was made with `py -3.13 -m venv venv`; run scripts with `.\venv\Scripts\python.exe code\<script>.py` from the project root.
+- SSL: Python's built-in SSL check fails for data.cityofnewyork.us on this laptop. Download with `requests` (certifi) through `code/helpers.py`; never `pd.read_csv(url)`.
+- FRED timed out from this network. `code/helpers.py` falls back to the BLS API, which publishes the same series IDs.
+- PuLP 4.2 with COIN_CMD (from `pulp[cbc]`): for a maximize problem the true shadow price is `-constraint.pi` (verified by re-solving in `code/00_check_pulp.py`).
+- Never add an `__init__.py` to `code/`, because `code` is also a standard-library module name. Scripts are numbered in run order; shared code lives in `code/config.py` and `code/helpers.py`.
+- Git: work on branch `talha`; the user merges to `main` through GitHub PRs. Commit at the end of each phase and never push.

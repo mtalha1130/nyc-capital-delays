@@ -1,0 +1,31 @@
+# Python 3.13. Install inside the project venv (campus wifi is slow, so allow retries):
+#   python -m pip install --timeout 120 --retries 10 -r requirements.txt
+# Versions are the ones installed and tested on 2026-11-17.
+
+# Downloading and reading data
+requests==2.34.2          # downloads (ships its own certificate bundle; see code/helpers.py)
+pandas==3.1.1
+numpy==2.5.5
+pyarrow==26.0.1           # parquet files
+python-calamine==0.9.1    # reads the NY Fed GSCPI file (an old-format .xls)
+pypdf==7.1.0              # extracts report text for docs/research.md
+python-dotenv==1.2.4      # reads passwords and API keys from .env
+
+# MySQL (Phase 1)
+SQLAlchemy==2.1.9
+PyMySQL==1.2.4
+cryptography==50.0.2      # needed by PyMySQL for MySQL 8 password authentication
+
+# Analysis (Phase 3)
+scipy==1.18.1             # Spearman correlations
+statsmodels==0.15.0       # cross-check for our own normal-equation regression
+pyproj==3.8.0             # converts DOT State Plane coordinates to lat/lon
+shapely==2.2.0            # polygon centroids, simplified borough shapes
+
+# Optimization (Phase 4): PuLP 4.2 API with the CBC solver (COIN_CMD)
+pulp[cbc]==4.2.0
+
+# Dashboard and charts (Phases 5-6)
+streamlit==1.67.0
+pydeck==0.9.3
+matplotlib==3.11.2
