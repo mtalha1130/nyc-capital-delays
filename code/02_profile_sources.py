@@ -200,15 +200,15 @@ def profile_gscpi():
 
 
 def profile_dot_location_check():
-    """Street-opening permits with and without a location point, by work-start month."""
+    """Street-opening permits with and without a location (wkt: street segment or point), by work-start month."""
     check = json.loads((cfg.RAW_DIR / "dot_permits_location_check.json").read_text(encoding="utf-8"))
     months = sorted(set(check["with_point"]) | set(check["without_point"]))
     last = max(m for m in months if check["with_point"].get(m, 0) > 0)
     after = sum(check["without_point"].get(m, 0) for m in months if m > last)
-    out(f"- location points over time (street-opening permits, work start from 2024-07): the last month with "
-        f"any point is **{last}**; all {after:,} permits with a later work start have no point")
-    out("  - with point by month: " + ", ".join(f"{m}: {check['with_point'].get(m, 0):,}" for m in months))
-    out("  - without point by month: " + ", ".join(f"{m}: {check['without_point'].get(m, 0):,}" for m in months))
+    out(f"- locations over time (street-opening permits, work start from 2024-07): the last month with any "
+        f"location is **{last}**; all {after:,} permits with a later work start have none")
+    out("  - with a location by month: " + ", ".join(f"{m}: {check['with_point'].get(m, 0):,}" for m in months))
+    out("  - without a location by month: " + ", ".join(f"{m}: {check['without_point'].get(m, 0):,}" for m in months))
 
 
 def profile_permits(name, dataset_id):

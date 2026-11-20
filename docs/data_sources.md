@@ -149,7 +149,7 @@ Row counts, column names and date ranges come from the generated report [`source
 
 ### 12. DOT Street Construction Permits (2022 – Present) (`tqtj-sjs8`)
 - **What it is:** permits DOT issues for work in streets and sidewalks. The whole table has 4,019,004 rows and grows daily.
-- **Our filter:** street-opening permits (excavations), work start on or after 2022-01-01, and a location point. That leaves **780,892 rows**:
+- **Our filter:** street-opening permits (excavations), work start on or after 2022-01-01, and a location (the `wkt` field: a street segment or a point). That leaves **780,892 rows**:
 
   | Year | Permits |
   |---|---|
@@ -161,8 +161,17 @@ Row counts, column names and date ranges come from the generated report [`source
   Top permittees: Con Edison 224,826, National Grid 101,345, Verizon 42,775. So this is largely utility work.
 - **Columns used:** `permitnumber`, `permitseriesshortdesc`, `permittypedesc`, `permitteename`, `issuedworkstartdate`, `issuedworkenddate`, `boroughname`, `wkt`
 - **Caveats:**
-  - **Location points stop after July 2025.** The last month with any point is 2025-07, and all 303,049 street-opening permits with a later work start have no point. They still list street names (`dot_permits_location_check.json`). The DOT factor therefore covers **January 2022 to July 2025**. Geocoding street names is out of scope.
-  - Points look like `POINT (989699.1394 175249.2865)`, which appears to be NY State Plane (feet), not lat/lon. Phase 1 converts them with `pyproj` and checks that they fall inside the borough outlines.
+  - **Locations stop after July 2025.** The last month with any location is 2025-07, and all 303,049 street-opening permits with a later work start have none. They still list street names (`dot_permits_location_check.json`). The DOT factor therefore covers **January 2022 to July 2025**. Geocoding street names is out of scope.
+  - **Locations are mostly street segments, in NY State Plane feet** (measured in Phase 1, [`match_rates.md`](match_rates.md)):
+
+    | Shape | Permits | Average length |
+    |---|---|---|
+    | Line (street segment, one cross street to the next) | 634,634 | 147 m |
+    | Point | 113,485 | – |
+    | Multipoint | 26,109 | – |
+    | Multi-line | 6,664 | 240 m |
+
+    Phase 1 stores one point per permit (the middle of the segment, or the point itself), converted to lat/lon with `pyproj`. 100.0% of those points fall inside the borough outlines.
   - A permit is a *permitted* work window, not proof that work happened every day.
   - The table also holds older work-start dates (back to 1999) for records modified after 2022; the filter drops them.
   - The 2013–2021 table ([`c9sj-fmsg`](https://data.cityofnewyork.us/d/c9sj-fmsg), 10,099,156 rows, *live query*) is too large for this project's network and isn't used.
@@ -230,6 +239,7 @@ So the unit of analysis is the PID. An FMS ID shared by several PIDs has its bud
 | Impossible dates | 1–3 per dashboard column; up to 1,297 in legacy task dates | Outside 1990–2045 → missing, with counts reported |
 | Missing completion dates | 23.6% of schedule-history rows | First and last *non-missing* forecast; counts reported |
 | Malformed release code | `2021122` in legacy dollars | Read as 2021-11-22, matching the milestones table |
-| Permit coverage windows | DOT points Jan 2022 – Jul 2025; DOB comparable from 2022 | Permit factors use only those windows; n reported per factor |
+| Permit coverage windows | DOT locations Jan 2022 – Jul 2025; DOB comparable from 2022 | Permit factors use only those windows; n reported per factor |
+| FMS IDs that moved between PIDs | 27 FMS IDs counted in two projects' latest releases (Phase 1) | Each project's budget is right for its own latest release; portfolio totals summed over projects are 0.7% high ($0.75 bn) |
 | FRED unreachable from this network | timeouts on 2026-11-17 | BLS fallback, same series IDs |
 | Python's built-in SSL check fails here | certificate error for data.cityofnewyork.us | All downloads use `requests` (certifi) through `code/helpers.py` |

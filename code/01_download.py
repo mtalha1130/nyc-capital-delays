@@ -92,9 +92,10 @@ def save_permit_stats(name, dataset_id, where, date_col, extra_group=None):
 
 
 def save_dot_location_check():
-    """DOT stopped attaching location points to street-opening permits in mid-2025
-    (found on 2026-11-17). Count permits with and without a point per work-start month
-    so the cutoff is documented by code, not by hand."""
+    """DOT stopped attaching locations (the wkt field: a street segment or a point) to
+    street-opening permits in mid-2025 (found on 2026-11-17). Count permits with and
+    without a location per work-start month so the cutoff is documented by code.
+    (The JSON keys say "point" for short; they mean "has a wkt location".)"""
     out = cfg.RAW_DIR / "dot_permits_location_check.json"
     if out.exists():
         print(f"    already have {out.name}, skipping")

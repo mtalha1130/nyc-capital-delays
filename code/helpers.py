@@ -33,7 +33,8 @@ def request_with_retries(method, url, tries=5, timeout=300, **kwargs):
                 resp.raise_for_status()
                 return resp
             problem = f"server error {resp.status_code}"
-        except (requests.ConnectionError, requests.Timeout) as err:
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError) as err:
+            # ChunkedEncodingError = the connection dropped in the middle of a response
             problem = str(err)[:90]
         if attempt == tries:
             raise requests.ConnectionError(f"gave up on {url} after {tries} tries: {problem}")

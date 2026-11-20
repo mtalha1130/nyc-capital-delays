@@ -1,0 +1,415 @@
+ten_year_plan_category,agency_for_type,project_type,type_rule,rows
+BRIDGE LIFE EXTENSION AND MISCELLANEOUS WORK,DOT,Bridges,category keyword,823
+FAIR BRIDGES,DOT,Bridges,category keyword,642
+Bridge Painting,DOT,Bridges,category keyword,143
+Park Pedestrian Bridges,DOT,Bridges,category keyword,106
+EAST RIVER BRIDGES,DOT,Bridges,category keyword,46
+Traffic Work in Conjunction with Fair Bridges,DOT,Bridges,category keyword,46
+BRIDGE LIFE EXTENSION AND MISCELLANEOUS WORK,EDC,Bridges,category keyword,10
+Park Pedestrian Bridges,DPR,Bridges,category keyword,10
+BRIDGE FACILITIES,DOT,Bridges,category keyword,6
+FAIR BRIDGES,DDC,Bridges,category keyword,5
+INDUSTRIAL DEVELOPMENT,EDC,Economic development,category keyword,612
+MISCELLANEOUS,EDC,Economic development,agency EDC,505
+WATERFRONT DEVELOPMENT,EDC,Economic development,category keyword,495
+NEIGHBORHOOD REVITALIZATION,EDC,Economic development,category keyword,396
+NEIGHBORHOOD REVITALIZATION,DPR,Economic development,category keyword,297
+COMMERCIAL DEVELOPMENT,EDC,Economic development,category keyword,200
+MARKET DEVELOPMENT,EDC,Economic development,category keyword,144
+ESSENTIAL RECONSTRUCTION OF FACILITIES,EDC,Economic development,agency EDC,73
+NEIGHBORHOOD REVITALIZATION,DOT,Economic development,category keyword,61
+ROUTINE RECONSTRUCTION,EDC,Economic development,agency EDC,42
+WATERFRONT DEVELOPMENT,DPR,Economic development,category keyword,39
+MISCELLANEOUS CONSTRUCTION,EDC,Economic development,agency EDC,33
+COMMUNITY DEVELOPMENT,EDC,Economic development,category keyword,29
+COMMERCIAL DEVELOPMENT,DOT,Economic development,category keyword,20
+,EDC,Economic development,agency EDC,17
+NEIGHBORHOOD REVITALIZATION,DDC,Economic development,category keyword,15
+COMMERCIAL DEVELOPMENT,CUNY,Economic development,category keyword,11
+NEIGHBORHOOD REVITALIZATION,DCAS,Economic development,category keyword,10
+WATERFRONT DEVELOPMENT,DSNY,Economic development,category keyword,10
+NEW TECHNOLOGY AND CONSTRUCTION,EDC,Economic development,agency EDC,8
+RAIL DEVELOPMENT,EDC,Economic development,category keyword,5
+NEW FACILITIES AND RENOVATIONS,EDC,Economic development,agency EDC,3
+PORT DEVELOPMENT,EDC,Economic development,category keyword,3
+WATERFRONT DEVELOPMENT,DCAS,Economic development,category keyword,3
+GARAGES AND FACILITIES,EDC,Economic development,agency EDC,2
+COMMUNITY DEVELOPMENT,DDC,Economic development,category keyword,1
+DATA PROCESSING AND OTHER EQUIPMENT,CUNY,Equipment & IT,category keyword,71
+MAJOR MEDICAL EQUIPMENT,HHC,Equipment & IT,category keyword,62
+VEHICLES AND EQUIPMENT,DPR,Equipment & IT,category keyword,62
+EQUIPMENT AND INTERAGENCY SERVICES,DCAS,Equipment & IT,category keyword,56
+CAPITAL EQUIPMENT,DCLA,Equipment & IT,category keyword,52
+EQUIPMENT,DOC,Equipment & IT,category keyword,20
+BOARD OF ELECTIONS MODERNIZATION,DCAS,Equipment & IT,category keyword,19
+"COMMUNICATIONS, SURVEILLANCE EQUIPMENT",DOT,Equipment & IT,category keyword,16
+MANAGEMENT INFORMATION SYSTEMS,DEP,Equipment & IT,category keyword,11
+BRIDGE VEHICLES,DOT,Equipment & IT,category keyword,10
+CAPITAL EQUIPMENT,DPR,Equipment & IT,category keyword,10
+COMMUNICATIONS,FDNY,Equipment & IT,category keyword,8
+EQUIPMENT,DHS,Equipment & IT,category keyword,8
+EQUIPMENT,ACS,Equipment & IT,category keyword,6
+VEHICLES AND EQUIPMENT,EDC,Equipment & IT,category keyword,6
+EQUIPMENT,DDC,Equipment & IT,category keyword,5
+"VEHICLES, FIREFIGHTING TOOLS AND EQUIPMENT",FDNY,Equipment & IT,category keyword,5
+ELECTRONICS AND DATA PROCESSING,FDNY,Equipment & IT,category keyword,4
+DATA PROCESSING AND INFORMATION TECHNOLOGY,DFTA,Equipment & IT,category keyword,3
+DATA PROCESSING EQUIPMENT,DOT,Equipment & IT,category keyword,3
+EQUIPMENT,DSNY,Equipment & IT,category keyword,1
+EQUIPMENT AND VEHICLES,DDC,Equipment & IT,category keyword,1
+ROUTINE RECONSTRUCTION,HHC,Health & hospitals,agency HHC,3364
+CLINIC RENOVATION AND REHABILITATION,DOHMH,Health & hospitals,category keyword,192
+ROUTINE RECONSTRUCTION,H+H,Health & hospitals,agency H+H,35
+CLINIC RENOVATION AND REHABILITATION,DDC,Health & hospitals,category keyword,29
+MAJOR OR PARTIAL HOSPITAL RECONSTRUCTION,HHC,Health & hospitals,category keyword,28
+ADMINISTRATION,DOHMH,Health & hospitals,agency DOHMH,27
+ANIMAL CARE,DOHMH,Health & hospitals,category keyword,27
+OCME,DOHMH,Health & hospitals,category keyword,22
+NEW FACILITIES,HHC,Health & hospitals,agency HHC,12
+ROUTINE RECONSTRUCTION,DOHMH,Health & hospitals,agency DOHMH,10
+,DOHMH,Health & hospitals,agency DOHMH,5
+CLINIC RENOVATION AND REHABILITATION,DOH,Health & hospitals,category keyword,5
+OCME,DCAS,Health & hospitals,category keyword,5
+LABORATORIES,DOHMH,Health & hospitals,category keyword,4
+,H+H,Health & hospitals,agency H+H,1
+ADMINISTRATION,DOH,Health & hospitals,agency DOH,1
+OCME,EDC,Health & hospitals,category keyword,1
+MISCELLANEOUS RECONSTRUCTION,CUNY,Higher education,agency CUNY,2922
+,CUNY,Higher education,agency CUNY,48
+MISCELLANEOUS,CUNY,Higher education,agency CUNY,10
+"ELECTRICAL, MECHANICAL AND HVAC SYSTEM UPGRADING",CUNY,Higher education,agency CUNY,1
+ESSENTIAL RECONSTRUCTION OF FACILITIES,DCLA,Libraries & culture,agency DCLA,1186
+ESSENTIAL RECONSTRUCTION OF FACILITIES,BPL,Libraries & culture,agency BPL,412
+ESSENTIAL RECONSTRUCTION OF FACILITIES,NYPL,Libraries & culture,agency NYPL,390
+RECONSTRUCTION NECESSARY TO MAINTAIN FACILITIES,QPL,Libraries & culture,agency QPL,276
+ESSENTIAL RECONSTRUCTION OF FACILITIES,QPL,Libraries & culture,agency QPL,237
+SUPPORT SERVICES IMPROVEMENTS,QPL,Libraries & culture,agency QPL,76
+REPLACEMENT BRANCHES,QPL,Libraries & culture,category keyword,68
+IMPROVEMENTS TO EXISTING FACILITIES,NYPL,Libraries & culture,agency NYPL,57
+MISCELLANEOUS CONSTRUCTION,DCLA,Libraries & culture,agency DCLA,43
+,DCLA,Libraries & culture,agency DCLA,41
+CULTURAL DEVELOPMENT,EDC,Libraries & culture,category keyword,26
+ESSENTIAL RECONSTRUCTION OF FACILITIES,NYRL,Libraries & culture,agency NYRL,23
+REPLACEMENT BRANCHES,DDC,Libraries & culture,category keyword,18
+ACCESS FOR THE HANDICAPPED,NYPL,Libraries & culture,agency NYPL,12
+MISCELLANEOUS,DCLA,Libraries & culture,agency DCLA,12
+RECONSTRUCTION NECESSARY TO MAINTAIN FACILITIES,BPL,Libraries & culture,agency BPL,10
+,QPL,Libraries & culture,agency QPL,9
+RECONSTRUCTION NECESSARY TO MAINTAIN FACILITIES,QBPL,Libraries & culture,agency QBPL,7
+,BPL,Libraries & culture,agency BPL,5
+NEW YORK LIBRARY SUPPORT SERVICE IMPROVEMENTS,NYRL,Libraries & culture,category keyword,5
+REPLACEMENT BRANCHES,QBPL,Libraries & culture,category keyword,3
+,NYPL,Libraries & culture,agency NYPL,2
+RECONSTRUCTION NECESSARY TO MAINTAIN FACILITIES,NYPL,Libraries & culture,agency NYPL,1
+ESSENTIAL RECONSTRUCTION OF FACILITIES,DDC,Other / unclassified,no rule matched,338
+LEGAL MANDATES AND CORRECTION OF UNSAFE CONDITIONS,DDC,Other / unclassified,no rule matched,62
+RECONSTRUCTION NECESSARY TO MAINTAIN FACILITIES,DDC,Other / unclassified,no rule matched,55
+MISCELLANEOUS CONSTRUCTION,DDC,Other / unclassified,no rule matched,54
+IMPROVEMENTS TO EXISTING FACILITIES,DDC,Other / unclassified,no rule matched,49
+GARAGES AND FACILITIES,DDC,Other / unclassified,no rule matched,19
+FACILITY PURCHASES AND RECONSTRUCTION,DDC,Other / unclassified,no rule matched,15
+EXPANSION AND CONSTRUCTION OF FACILITIES,DDC,Other / unclassified,no rule matched,14
+NEW TECHNOLOGY AND CONSTRUCTION,DDC,Other / unclassified,no rule matched,12
+ROUTINE RECONSTRUCTION,DDC,Other / unclassified,no rule matched,8
+SUPPORT SERVICES IMPROVEMENTS,DDC,Other / unclassified,no rule matched,8
+SUPPORT SPACE,DDC,Other / unclassified,no rule matched,8
+NEW FACILITIES,DDC,Other / unclassified,no rule matched,6
+NEW FACILITIES AND RENOVATIONS,DDC,Other / unclassified,no rule matched,2
+MISCELLANEOUS,DDC,Other / unclassified,no rule matched,1
+MISCELLANEOUS CONSTRUCTION,CB104,Other / unclassified,no rule matched,1
+NEW FACILITIES AND RENOVATIONS,EMS,Other / unclassified,no rule matched,1
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,DPR,Parks & recreation,category keyword,4972
+"Neighborhood Parks, Playgrounds and Ballfields",DPR,Parks & recreation,category keyword,3657
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",DPR,Parks & recreation,category keyword,2256
+LAND ACQUISITION AND TREE PLANTING,DPR,Parks & recreation,category keyword,882
+MAJOR RECREATIONAL FACILITIES AND FACILITY RECONSTRUCTION,DPR,Parks & recreation,category keyword,825
+"Buildings, Recreational Facilities and Pools",DPR,Parks & recreation,category keyword,610
+"Land Acquisition, Tree Planting and Green Infrastructure",DPR,Parks & recreation,category keyword,577
+Waterfront Infrastructure,DPR,Parks & recreation,category keyword,295
+ZOOS,DPR,Parks & recreation,category keyword,272
+,DPR,Parks & recreation,agency DPR,228
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",DOT,Parks & recreation,category keyword,221
+BEACHES AND BOARDWALKS,DPR,Parks & recreation,category keyword,163
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",EDC,Parks & recreation,category keyword,64
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,EDC,Parks & recreation,category keyword,51
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",DDC,Parks & recreation,category keyword,40
+"Neighborhood Parks, Playgrounds and Ballfields",EDC,Parks & recreation,category keyword,34
+Waterfront Infrastructure,EDC,Parks & recreation,category keyword,21
+ESSENTIAL RECONSTRUCTION OF FACILITIES,DPR,Parks & recreation,agency DPR,20
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",DEP,Parks & recreation,category keyword,17
+MAJOR RECREATIONAL FACILITIES AND FACILITY RECONSTRUCTION,DDC,Parks & recreation,category keyword,16
+MAJOR RECREATIONAL FACILITIES AND FACILITY RECONSTRUCTION,EDC,Parks & recreation,category keyword,13
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,DDC,Parks & recreation,category keyword,13
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,DEP,Parks & recreation,category keyword,12
+"Neighborhood Parks, Playgrounds and Ballfields",DEP,Parks & recreation,category keyword,12
+"Neighborhood Parks, Playgrounds and Ballfields",DDC,Parks & recreation,category keyword,11
+"Buildings, Recreational Facilities and Pools",EDC,Parks & recreation,category keyword,9
+"Neighborhood Parks, Playgrounds and Ballfields",DOT,Parks & recreation,category keyword,8
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,DOT,Parks & recreation,category keyword,7
+MAJOR RECREATIONAL FACILITIES AND FACILITY RECONSTRUCTION,DCLA,Parks & recreation,category keyword,6
+MISCELLANEOUS,DPR,Parks & recreation,agency DPR,5
+Waterfront Infrastructure,DDC,Parks & recreation,category keyword,4
+"LARGE, MAJOR AND REGIONAL PARK RECONSTRUCTION",NYPD,Parks & recreation,category keyword,3
+"Land Acquisition, Tree Planting and Green Infrastructure",DEP,Parks & recreation,category keyword,3
+Waterfront Infrastructure,DCAS,Parks & recreation,category keyword,3
+"Buildings, Recreational Facilities and Pools",DDC,Parks & recreation,category keyword,2
+ACQUISITION OF REAL PROPERTY,DPR,Parks & recreation,agency DPR,1
+NEIGHBORHOOD PARKS AND PLAYGROUNDS,NYPD,Parks & recreation,category keyword,1
+NEW FACILITIES AND RENOVATIONS,DPR,Parks & recreation,agency DPR,1
+REHABILITATION OF CITY-OWNED OFFICE SPACE,DCAS,Public buildings & energy,category keyword,851
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DCAS,Public buildings & energy,category keyword,621
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DCAS,Public buildings & energy,category keyword,294
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DOT,Public buildings & energy,category keyword,283
+MISCELLANEOUS CONSTRUCTION,DCAS,Public buildings & energy,agency DCAS,232
+LEGAL MANDATES AND CORRECTION OF UNSAFE CONDITIONS,DCAS,Public buildings & energy,agency DCAS,204
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",NYPD,Public buildings & energy,category keyword,167
+RENOVATION OF LEASED SPACE,DCAS,Public buildings & energy,category keyword,154
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",CUNY,Public buildings & energy,category keyword,152
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DPR,Public buildings & energy,category keyword,100
+REHABILITATION OF CITY-OWNED OFFICE SPACE,DDC,Public buildings & energy,category keyword,100
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DHS,Public buildings & energy,category keyword,76
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,EDC,Public buildings & energy,category keyword,75
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DSNY,Public buildings & energy,category keyword,73
+RENOVATION OF OTHER CITY-OWNED FACILITIES,DCAS,Public buildings & energy,category keyword,63
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DCLA,Public buildings & energy,category keyword,54
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DPR,Public buildings & energy,category keyword,52
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",FDNY,Public buildings & energy,category keyword,48
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,HHC,Public buildings & energy,category keyword,45
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DCLA,Public buildings & energy,category keyword,43
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DEP,Public buildings & energy,category keyword,37
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DSNY,Public buildings & energy,category keyword,34
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,CUNY,Public buildings & energy,category keyword,34
+DISTRIBUTED GENERATION,DSNY,Public buildings & energy,category keyword,29
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DHS,Public buildings & energy,category keyword,27
+REHABILITATION OF WATERFRONT PROPERTIES,DCAS,Public buildings & energy,category keyword,27
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DOHMH,Public buildings & energy,category keyword,26
+REHABILITATION OF NON-WATERFRONT PROPERTIES,DCAS,Public buildings & energy,category keyword,25
+GARAGES AND FACILITIES,DCAS,Public buildings & energy,agency DCAS,24
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DOE,Public buildings & energy,category keyword,23
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DDC,Public buildings & energy,category keyword,21
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",QPL,Public buildings & energy,category keyword,20
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,NYPD,Public buildings & energy,category keyword,19
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",HHC,Public buildings & energy,category keyword,18
+REHABILITATION OF WATERFRONT PROPERTIES,EDC,Public buildings & energy,category keyword,17
+RENOVATION OF LEASED SPACE,LAW,Public buildings & energy,category keyword,14
+,DCAS,Public buildings & energy,agency DCAS,13
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DOT,Public buildings & energy,category keyword,12
+RENOVATION OF LEASED SPACE,DA Brooklyn,Public buildings & energy,category keyword,12
+RENOVATION OF OTHER CITY-OWNED FACILITIES,DDC,Public buildings & energy,category keyword,12
+RENOVATION OF LEASED SPACE,OTI,Public buildings & energy,category keyword,11
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",NYPL,Public buildings & energy,category keyword,10
+DISTRIBUTED GENERATION,DCAS,Public buildings & energy,category keyword,10
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,NYPL,Public buildings & energy,category keyword,10
+REHABILITATION OF CITY-OWNED OFFICE SPACE,MOCS,Public buildings & energy,category keyword,10
+RENOVATION OF LEASED SPACE,BOE,Public buildings & energy,category keyword,10
+SUPPORT SPACE,DCAS,Public buildings & energy,agency DCAS,10
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",DDC,Public buildings & energy,category keyword,9
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,MOR,Public buildings & energy,category keyword,9
+REHABILITATION OF CITY-OWNED OFFICE SPACE,DOT,Public buildings & energy,category keyword,9
+RENOVATION OF LEASED SPACE,City Council,Public buildings & energy,category keyword,9
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",BPL,Public buildings & energy,category keyword,8
+REHABILITATION OF CITY-OWNED OFFICE SPACE,DCLA,Public buildings & energy,category keyword,7
+DISTRIBUTED GENERATION,FDNY,Public buildings & energy,category keyword,6
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,FDNY,Public buildings & energy,category keyword,6
+RENOVATION OF LEASED SPACE,DA Queens,Public buildings & energy,category keyword,6
+RENOVATION OF OTHER CITY-OWNED FACILITIES,DOT,Public buildings & energy,category keyword,6
+ROUTINE RECONSTRUCTION,DCAS,Public buildings & energy,agency DCAS,6
+ADMINISTRATION,DCAS,Public buildings & energy,agency DCAS,5
+RENOVATION OF OTHER CITY-OWNED FACILITIES,EDC,Public buildings & energy,category keyword,5
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DEP,Public buildings & energy,category keyword,4
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,DOHMH,Public buildings & energy,category keyword,4
+RENOVATION OF LEASED SPACE,DCP,Public buildings & energy,category keyword,4
+RENOVATION OF LEASED SPACE,DORIS,Public buildings & energy,category keyword,4
+"BUILDING CONSTRUCTION, RECONSTRUCTION OR RETROFIT",CIG-MMA,Public buildings & energy,category keyword,3
+FACILITY PURCHASES AND RECONSTRUCTION,DCAS,Public buildings & energy,agency DCAS,3
+REHABILITATION OF WATERFRONT PROPERTIES,DDC,Public buildings & energy,category keyword,3
+REHABILITATION OF WATERFRONT PROPERTIES,DPR,Public buildings & energy,category keyword,3
+RENOVATION OF LEASED SPACE,OCA,Public buildings & energy,category keyword,3
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,QPL,Public buildings & energy,category keyword,2
+RENOVATION OF LEASED SPACE,DOF,Public buildings & energy,category keyword,2
+,DCP,Public buildings & energy,agency DCP,1
+DISTRIBUTED GENERATION,DDC,Public buildings & energy,category keyword,1
+MISCELLANEOUS ENERGY EFFICIENCY AND SUSTAINABILITY,ACS,Public buildings & energy,category keyword,1
+RENOVATION OF OTHER CITY-OWNED FACILITIES,DCLA,Public buildings & energy,category keyword,1
+POLICE FACILITIES,NYPD,Public safety & justice,category keyword,1862
+NEW FACILITIES AND RENOVATIONS,FDNY,Public safety & justice,agency FDNY,1293
+RECONSTRUCTION/RENOVATION OF COURT FACILITIES,DCAS,Public safety & justice,category keyword,553
+BUILDING SYSTEMS AND INFRASTRUCTURE,DOC,Public safety & justice,agency DOC,393
+,NYPD,Public safety & justice,agency NYPD,95
+POLICE FACILITIES,DDC,Public safety & justice,category keyword,92
+New Jail Facilities,DOC,Public safety & justice,category keyword,87
+RECONSTRUCTION/RENOVATION OF COURT FACILITIES,DDC,Public safety & justice,category keyword,59
+POLICE FACILITIES,DCAS,Public safety & justice,category keyword,21
+POLICE FACILITIES,EDC,Public safety & justice,category keyword,18
+SUPPORT SPACE,DOC,Public safety & justice,agency DOC,18
+New Jail Facilities,DEP,Public safety & justice,category keyword,15
+CONSTRUCTION OF NEW COURT FACILITIES,DCAS,Public safety & justice,category keyword,12
+CONSTRUCTION OF NEW COURT FACILITIES,DDC,Public safety & justice,category keyword,10
+,FDNY,Public safety & justice,agency FDNY,9
+REHABILITATION OF COURT BUILDINGS,DCAS,Public safety & justice,category keyword,5
+RECONSTRUCTION/RENOVATION OF COURT FACILITIES,DCAS FM,Public safety & justice,category keyword,2
+GARAGES AND FACILITIES,DSNY,Sanitation,agency DSNY,650
+SOLID WASTE MANAGEMENT,DSNY,Sanitation,category keyword,110
+,DSNY,Sanitation,agency DSNY,48
+SOLID WASTE MANAGEMENT,DDC,Sanitation,category keyword,2
+SOLID WASTE MANAGEMENT,DPR,Sanitation,category keyword,1
+,DOE,Schools,agency DOE,29
+NEW SCHOOL CONSTRUCTION,EDC,Schools,category keyword,13
+NEW SCHOOL CONSTRUCTION,CUNY,Schools,category keyword,7
+SHELTERS FOR HOMELESS INDIVIDUALS,DHS,Social services & housing,category keyword,787
+SHELTERS FOR HOMELESS FAMILIES,DHS,Social services & housing,category keyword,326
+SOCIAL SERVICES BUILDINGS,HRA,Social services & housing,category keyword,138
+DEPARTMENT FOR THE AGING BUILDING RECONSTRUCTION,DFTA,Social services & housing,category keyword,83
+CHILD WELFARE FACILITIES,ACS,Social services & housing,category keyword,73
+SHELTERS FOR HOMELESS FAMILIES,DDC,Social services & housing,category keyword,36
+SOCIAL SERVICE BUILDINGS,ACS,Social services & housing,category keyword,31
+LOW TO MODERATE INCOME PUBLIC HOUSING UPGRADE,NYCHA,Social services & housing,category keyword,30
+CHILD WELFARE FACILITIES,DDC,Social services & housing,category keyword,27
+SHELTERS FOR HOMELESS INDIVIDUALS,DDC,Social services & housing,category keyword,26
+DEPARTMENT FOR THE AGING BUILDING RECONSTRUCTION,DCAS,Social services & housing,category keyword,21
+SOCIAL SERVICES BUILDINGS,DCAS,Social services & housing,category keyword,21
+LOW TO MODERATE INCOME PUBLIC HOUSING UPGRADE,DDC,Social services & housing,category keyword,20
+,HPD,Social services & housing,agency HPD,15
+,DHS,Social services & housing,agency DHS,13
+CHILD WELFARE FACILITIES,HHC,Social services & housing,category keyword,10
+NEW HOUSING CONSTRUCTION,EDC,Social services & housing,category keyword,10
+OTHER HOUSING SUPPORT INVESTMENT,DPR,Social services & housing,category keyword,10
+OTHER HOUSING SUPPORT INVESTMENT,HPD,Social services & housing,category keyword,10
+OTHER PUBLIC HOUSING SUPPORT INVESTMENTS,HPD,Social services & housing,category keyword,10
+SOCIAL SERVICES BUILDINGS,NYCHA,Social services & housing,category keyword,10
+SOCIAL SERVICE BUILDINGS,DCAS,Social services & housing,category keyword,9
+SOCIAL SERVICES BUILDINGS,ACS,Social services & housing,category keyword,9
+CHILD WELFARE FACILITIES,DCAS,Social services & housing,category keyword,7
+DEPARTMENT FOR THE AGING BUILDING RECONSTRUCTION,HRA,Social services & housing,category keyword,7
+OTHER HOUSING SUPPORT INVESTMENT,DOT,Social services & housing,category keyword,7
+SOCIAL SERVICES BUILDINGS,DDC,Social services & housing,category keyword,7
+SOCIAL SERVICES BUILDINGS,DFTA,Social services & housing,category keyword,5
+,DFTA,Social services & housing,agency DFTA,4
+NEIGHBORHOOD-BASED HOUSING INITIATIVES,DDC,Social services & housing,category keyword,3
+SOCIAL SERVICES BUILDINGS,DHS,Social services & housing,category keyword,3
+CHILD WELFARE FACILITIES,DCP,Social services & housing,category keyword,2
+LOW TO MODERATE INCOME PUBLIC HOUSING UPGRADE,NYPD,Social services & housing,category keyword,2
+SOCIAL SERVICES BUILDINGS,Human Services,Social services & housing,category keyword,2
+NEW HOUSING CONSTRUCTION,DPR,Social services & housing,category keyword,1
+SHELTERS FOR HOMELESS FAMILIES,EDC,Social services & housing,category keyword,1
+PRIMARY STREET RECONSTRUCTION,DOT,Streets & sidewalks,category keyword,1739
+TRAFFIC WORK IN CONJUNCTION WITH HIGHWAY RECONSTRUCTION,DOT,Streets & sidewalks,category keyword,611
+INSTALLATION OF LAMPPOSTS AND LUMINAIRES,DOT,Streets & sidewalks,category keyword,490
+PEDESTRIAN RAMP CONSTRUCTION,DOT,Streets & sidewalks,category keyword,484
+SIDEWALK RECONSTRUCTION,DOT,Streets & sidewalks,category keyword,393
+PRIMARY STREET RECONSTRUCTION,DDC,Streets & sidewalks,category keyword,373
+SIGNAL INSTALLATION AND COMPUTERIZATION,DOT,Streets & sidewalks,category keyword,338
+TRAFFIC WORK IN CONJUNCTION WITH HIGHWAY RECONSTRUCTION,DPR,Streets & sidewalks,category keyword,272
+PRIMARY STREET RESURFACING,DOT,Streets & sidewalks,category keyword,177
+PEDESTRIAN RAMP CONSTRUCTION,DDC,Streets & sidewalks,category keyword,160
+TRAFFIC WORK IN CONJUNCTION WITH HIGHWAY RECONSTRUCTION,DDC,Streets & sidewalks,category keyword,108
+PRIMARY STREET RECONSTRUCTION,DPR,Streets & sidewalks,category keyword,92
+PRIMARY STREET RECONSTRUCTION,EDC,Streets & sidewalks,category keyword,83
+HIGHWAY DRAWDOWN PROGRAM,DDC,Streets & sidewalks,category keyword,76
+SIDEWALK RECONSTRUCTION,DDC,Streets & sidewalks,category keyword,64
+,DOT,Streets & sidewalks,agency DOT,59
+PRIMARY STREET RECONSTRUCTION,DEP,Streets & sidewalks,category keyword,52
+SIDEWALK RECONSTRUCTION,DEP,Streets & sidewalks,category keyword,42
+RECONSTRUCTION OF STEP STREETS,DOT,Streets & sidewalks,category keyword,30
+PRIMARY STREET RESURFACING,DDC,Streets & sidewalks,category keyword,29
+HIGHWAY DRAWDOWN PROGRAM,DOT,Streets & sidewalks,category keyword,26
+INSTALLATION OF PAVEMENT MARKINGS,DOT,Streets & sidewalks,category keyword,24
+TRAFFIC WORK IN CONJUNCTION WITH HIGHWAY RECONSTRUCTION,DEP,Streets & sidewalks,category keyword,23
+USEFUL LIFE EXTENSION,DOT,Streets & sidewalks,agency DOT,20
+LOCAL STREET RECONSTRUCTION,DPR,Streets & sidewalks,category keyword,17
+REPLACEMENT OF ELECTRICAL DISTRIBUTION SYSTEMS,DOT,Streets & sidewalks,category keyword,17
+LOCAL STREET RECONSTRUCTION,DOT,Streets & sidewalks,category keyword,14
+PEDESTRIAN RAMP CONSTRUCTION,DEP,Streets & sidewalks,category keyword,13
+MISCELLANEOUS,DOT,Streets & sidewalks,agency DOT,12
+PEDESTRIAN RAMP CONSTRUCTION,HPD,Streets & sidewalks,category keyword,10
+SIGNAL WORK IN CONJUNCTION WITH HIGHWAY RECONSTRUCTION PROJECT,DOT,Streets & sidewalks,category keyword,10
+RECONSTRUCTION OF RETAINING WALLS,DDC,Streets & sidewalks,category keyword,9
+RECONSTRUCTION OF RETAINING WALLS,DOT,Streets & sidewalks,category keyword,9
+GARAGES AND FACILITIES,DOT,Streets & sidewalks,agency DOT,5
+INSTALLATION OF LAMPPOSTS AND LUMINAIRES,DPR,Streets & sidewalks,category keyword,4
+PRIMARY STREET RE-SURFACING,DOT,Streets & sidewalks,category keyword,4
+RECONSTRUCTION OF STEP STREETS,DDC,Streets & sidewalks,category keyword,3
+REPLACEMENT OF ELECTRICAL DISTRIBUTION SYSTEMS,DDC,Streets & sidewalks,category keyword,3
+ESSENTIAL RECONSTRUCTION OF FACILITIES,DOT,Streets & sidewalks,agency DOT,2
+LOCAL STREET RECONSTRUCTION,EDC,Streets & sidewalks,category keyword,2
+LOCAL STREET RECONSTRUCTION,DDC,Streets & sidewalks,category keyword,1
+PEDESTRIAN RAMP CONSTRUCTION,DPR,Streets & sidewalks,category keyword,1
+RECONSTRUCTION OF FERRY TERMINAL FACILITIES,DOT,Transportation facilities & ferries,category keyword,393
+FACILITY RECONSTRUCTION,DOT,Transportation facilities & ferries,category keyword,346
+RECONSTRUCTION OF FERRY BOATS,DOT,Transportation facilities & ferries,category keyword,90
+RECONSTRUCTION OF FERRY TERMINAL FACILITIES,EDC,Transportation facilities & ferries,category keyword,61
+"Parking Meters, Lots, and Garages",DOT,Transportation facilities & ferries,category keyword,47
+FACILITY RECONSTRUCTION,DCAS,Transportation facilities & ferries,category keyword,30
+FACILITY RECONSTRUCTION,DDC,Transportation facilities & ferries,category keyword,4
+FACILITY RECONSTRUCTION,EDC,Transportation facilities & ferries,category keyword,4
+"Parking Meters, Lots, and Garages",DOC,Transportation facilities & ferries,category keyword,3
+PLANT UPGRADING AND RECONSTRUCTION,DEP,Water & sewer,category keyword,1412
+WATER QUALITY PRESERVATION,DEP,Water & sewer,category keyword,627
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,DEP,Water & sewer,category keyword,485
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,DEP,Water & sewer,category keyword,478
+UTILITY RELOCATION FOR SE AND WM PROJECTS,DDC,Water & sewer,category keyword,395
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,DDC,Water & sewer,category keyword,283
+UTILITY RELOCATION FOR SE AND WM PROJECTS,DEP,Water & sewer,category keyword,252
+GREEN INFRASTRUCTURE PROGRAM,DEP,Water & sewer,category keyword,239
+,DEP,Water & sewer,agency DEP,228
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,DOT,Water & sewer,category keyword,223
+WATER QUALITY MANDATES,DEP,Water & sewer,category keyword,218
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,DOT,Water & sewer,category keyword,214
+AUGMENTATION OF WATER SUPPLY SYSTEMS,DEP,Water & sewer,category keyword,163
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,DDC,Water & sewer,category keyword,155
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,DDC,Water & sewer,category keyword,134
+EXTENSIONS TO ACCOMMODATE NEW DEVELOPMENT,DDC,Water & sewer,category keyword,129
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,DEP,Water & sewer,category keyword,125
+FACILITY PURCHASES AND RECONSTRUCTION,DEP,Water & sewer,agency DEP,115
+BLUEBELT PROGRAM,DEP,Water & sewer,category keyword,112
+DAM SAFETY PROGRAM,DEP,Water & sewer,category keyword,86
+PLANT COMPONENT STABILIZATION,DEP,Water & sewer,category keyword,79
+CROTON FILTER PROJECT,DEP,Water & sewer,category keyword,71
+FILTRATION AVOIDANCE DETERMINATION,DEP,Water & sewer,category keyword,66
+UTILITY RELOCATION FOR SE AND WM PROJECTS,DOT,Water & sewer,category keyword,66
+WATER FOR THE FUTURE,DEP,Water & sewer,category keyword,64
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,DPR,Water & sewer,category keyword,56
+"CITY TUNNEL NO. 3, STAGE 2",DEP,Water & sewer,category keyword,50
+KENSICO-CITY TUNNEL,DEP,Water & sewer,category keyword,50
+TRUNK AND DISTRIBUTION MAIN EXTENSION,DDC,Water & sewer,category keyword,43
+CONSENT DECREE UPGRADING AND CONSTRUCTION,DEP,Water & sewer,category keyword,42
+WATER QUALITY MANDATES,DPR,Water & sewer,category keyword,35
+AUGMENTATION OF WATER SUPPLY SYSTEMS,DOT,Water & sewer,category keyword,30
+EXTENSIONS TO ACCOMMODATE NEW DEVELOPMENT,DEP,Water & sewer,category keyword,29
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,DOT,Water & sewer,category keyword,27
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,EDC,Water & sewer,category keyword,23
+MISCELLANEOUS IMPROVEMENTS UPSTATE,DEP,Water & sewer,category keyword,22
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,EDC,Water & sewer,category keyword,21
+BIOLOGICAL NUTRIENT REMOVAL,DEP,Water & sewer,category keyword,20
+"CITY TUNNEL NO. 3, STAGE 1",DEP,Water & sewer,category keyword,20
+EXTENSIONS TO ACCOMMODATE NEW DEVELOPMENT,DOT,Water & sewer,category keyword,20
+PLANT UPGRADING AND RECONSTRUCTION,EDC,Water & sewer,category keyword,20
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,DPR,Water & sewer,category keyword,19
+AUGMENTATION OF WATER SUPPLY SYSTEMS,DDC,Water & sewer,category keyword,17
+GREEN INFRASTRUCTURE PROGRAM,DDC,Water & sewer,category keyword,15
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,DPR,Water & sewer,category keyword,13
+WATER FOR THE FUTURE,DPR,Water & sewer,category keyword,13
+BLUEBELT PROGRAM,DDC,Water & sewer,category keyword,12
+"CITY TUNNEL NO. 3, STAGE 2",DOT,Water & sewer,category keyword,10
+CONSENT DECREE UPGRADING AND CONSTRUCTION,EDC,Water & sewer,category keyword,10
+CONSERVATION FOR WATER METER REPLACEMENTS,DEP,Water & sewer,category keyword,10
+CROTON FILTER PROJECT,DPR,Water & sewer,category keyword,10
+PLANT UPGRADING AND RECONSTRUCTION,DPR,Water & sewer,category keyword,10
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,DSNY,Water & sewer,category keyword,10
+TRUNK AND DISTRIBUTION MAIN EXTENSION,DOT,Water & sewer,category keyword,10
+TRUNK AND DISTRIBUTION MAIN REPLACEMENT,HPD,Water & sewer,category keyword,10
+WATER FOR THE FUTURE,HHC,Water & sewer,category keyword,10
+PLANT COMPONENT STABILIZATION,EDC,Water & sewer,category keyword,9
+TRUNK AND DISTRIBUTION MAIN EXTENSION,DEP,Water & sewer,category keyword,9
+TRUNK AND DISTRIBUTION MAIN EXTENSION,EDC,Water & sewer,category keyword,9
+PLANT UPGRADING AND RECONSTRUCTION,DDC,Water & sewer,category keyword,7
+GREEN INFRASTRUCTURE PROGRAM,DPR,Water & sewer,category keyword,5
+UTILITY RELOCATION FOR SE AND WM PROJECTS,DPR,Water & sewer,category keyword,5
+WATER QUALITY MANDATES,DDC,Water & sewer,category keyword,5
+BLUEBELT PROGRAM,HPD,Water & sewer,category keyword,4
+PROGRAMMATIC REPLACEMENT AND RECONSTRUCTION,DDC,Water & sewer,category keyword,2
+PROGRAMMATIC RESPONSE TO REGULATORY MANDATES,DDC,Water & sewer,category keyword,2
+REPLACEMENT OF CHRONICALLY FAILING COMPONENTS,EDC,Water & sewer,category keyword,2
+REPLACEMENT OR AUGMENTATION OF EXISTING SYSTEMS,MOR,Water & sewer,category keyword,1
+SLUDGE DISPOSAL,DEP,Water & sewer,category keyword,1
+TRUNK AND DISTRIBUTION MAIN EXTENSION,DPR,Water & sewer,category keyword,1

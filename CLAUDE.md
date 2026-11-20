@@ -111,3 +111,6 @@ Phase 6 - Report:
 - PuLP 4.2 with COIN_CMD (from `pulp[cbc]`): for a maximize problem the true shadow price is `-constraint.pi` (verified by re-solving in `code/00_check_pulp.py`).
 - Never add an `__init__.py` to `code/`, because `code` is also a standard-library module name. Scripts are numbered in run order; shared code lives in `code/config.py` and `code/helpers.py`.
 - Git: work on branch `talha`; the user merges to `main` through GitHub PRs. Commit at the end of each phase and never push.
+- MySQL: `docker compose up -d` starts container `nyc_delays_mysql` on 127.0.0.1:3307. Credentials are in the git-ignored `.env` (random passwords). Never touch the class container `ie310-mysql` on 3306.
+- Phase 1 run order: `03_download_permits.py`, then `04_load_mysql.py` (about 2 min; it drops and reloads every table), then `05_build_projects.py`, which writes `projects.parquet` and `docs/match_rates.md`. Loading uses `to_sql(method=None)`; `method="multi"` was too slow.
+- DOT permit `wkt` is mostly LINESTRING street segments in EPSG:2263 feet. Each permit is stored as its segment midpoint plus `length_m`.
