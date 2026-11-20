@@ -112,6 +112,12 @@ Row counts, column names and date ranges come from the generated report [`source
   - 25 task names *(live query)*, such as "DESIGN", "CONSTRUCTION", "SUBSTANTIAL COMPLETION".
   - Dates outside 1990–2045: `orig_start_date` 138, `orig_end_date` 261, `task_start_date` 997, `task_end_date` 1,297. Placeholder values include 1899-12-01.
 - **Caveat:** task lists differ by agency, so "project start" and "project end" need a documented rule (Phase 2).
+- **Found in Phase 2** ([`measure_report.md`](measure_report.md) §5): this table **cannot give a project-level slip %**, for three reasons.
+  - Its "original" dates are reset between releases: 83.5% of linked tasks seen in 2+ releases changed their original end date.
+  - One release lists only part of a project's tasks: the span is a median 339 days, against 1,740 days of planned length in the dashboard.
+  - Its finish dates don't match the dashboard for the same project: at most 4.4% fall within a month.
+
+  It is used only for the State Comptroller check, delay reasons, and same-task comparisons.
 
 ### 7. Borough Boundaries (`gthc-hcne`)
 - **What it is:** the official City Planning borough outlines, clipped to the shoreline. GeoJSON: <https://data.cityofnewyork.us/resource/gthc-hcne.geojson>
@@ -241,5 +247,7 @@ So the unit of analysis is the PID. An FMS ID shared by several PIDs has its bud
 | Malformed release code | `2021122` in legacy dollars | Read as 2021-11-22, matching the milestones table |
 | Permit coverage windows | DOT locations Jan 2022 – Jul 2025; DOB comparable from 2022 | Permit factors use only those windows; n reported per factor |
 | FMS IDs that moved between PIDs | 27 FMS IDs counted in two projects' latest releases (Phase 1) | Each project's budget is right for its own latest release; portfolio totals summed over projects are 0.7% high ($0.75 bn) |
+| Legacy dates are not a fixed baseline and don't match the dashboard | original dates reset for 83.5% of tasks; same-project finish within a month at most 4.4% of the time (Phase 2) | One slip measure (dashboard); legacy dates never mixed with dashboard dates |
+| End-of-project forecasts are often stale or padded | at the forecast-to-actual switch, the actual date is earlier 53.8% of the time; 15.4% were already past when last forecast (Phase 2) | Finished and open projects reported separately |
 | FRED unreachable from this network | timeouts on 2026-11-17 | BLS fallback, same series IDs |
 | Python's built-in SSL check fails here | certificate error for data.cityofnewyork.us | All downloads use `requests` (certifi) through `code/helpers.py` |

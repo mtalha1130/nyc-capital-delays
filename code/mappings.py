@@ -141,6 +141,34 @@ def assign_project_types(budget_schedule):
     return pd.DataFrame(pairs, columns=["project_type", "type_rule"], index=budget_schedule.index), agency
 
 
+# --------------------------------------------------------------- delay reasons
+# The dashboard and the legacy OMB data use the same 12 standard reason codes
+# (one of them spelled two ways). Short labels for tables and charts:
+REASON_LABELS = {
+    "PROJECT DELAYED DUE TO CHANGES IN SCOPE/DESIGN": "Scope / design changes",
+    "PROJECT DELAYED DUE TO BUDGETARY CONSTRAINTS": "Budgetary constraints",
+    "PROJECT DELAYED PENDING APPROVAL OF NECESSARY PERMITS": "Waiting for permits",
+    "PROJECT DELAYED DUE TO UNFORESEEN SITE/FIELD CONDITION": "Unforeseen site conditions",
+    "PROJECT DELAYED PENDING RESOLUTION OF LEGAL ISSUES": "Legal issues",
+    "PROJECT DELAYED DUE TO UNAVAILABILITY OF PRODUCT": "Product unavailable",
+    "PROJECT DELAYED DUE TO SCHEDULING OF UTILITY WORK": "Utility work scheduling",
+    "PROJECT DELAYED RESULTING FROM CONTRACTOR DEFAULT": "Contractor default",
+    "PROJECT DELAYED PENDING RELEASE OF NEW TECHNOLOGY": "Waiting for new technology",
+    "PROJECT DELAYED DUE TO UNFORESEEN HAZARDOUS CONDITION": "Hazardous conditions",
+    "PROJECT DELAYED DUE TO UNFORESEEN HAZARDOUS CONDITIONS": "Hazardous conditions",
+    "PROJECT DELAYED PENDING NON-CITY GRANT APPROVAL": "Non-city grant approval",
+    "PROJECT DELAYED PENDING APPROVAL OF STATE REQ CONTRACT": "State contract approval",
+}
+NO_REASON = "No reason given"
+
+
+def reason_label(raw):
+    """Short label for one raw delay reason (missing -> "No reason given")."""
+    if not isinstance(raw, str) or not raw.strip():
+        return NO_REASON
+    return REASON_LABELS.get(raw.strip().upper(), raw.strip().capitalize())
+
+
 def write_mapping_tables(budget_schedule, schedule_history):
     """Save every raw label and the group it was given, for review."""
     MAPPINGS_DIR.mkdir(exist_ok=True)

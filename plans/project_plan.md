@@ -42,6 +42,12 @@
 2. **Two slip measures.**
    - Primary: the brief's formula, with the first dashboard forecast as "first reported finish".
    - Secondary: the same formula using legacy original planned dates for matched projects. This shows how much the dashboard understates slip, feeds the COVID stretch goal, and reproduces OSC's "64% delayed" as a check.
+   - **Revised in Phase 2 (2026-11-20): the secondary measure was dropped.** Checks showed three problems with the legacy data:
+     - its "original" dates are reset between releases (83.5% of tasks);
+     - one release lists only part of a project's tasks (a median 339-day span, against 1,740 days in the dashboard);
+     - its finish dates don't match the dashboard's for the same project.
+
+     The project keeps one slip measure. The legacy data still serves the State Comptroller check (reproduced), the 2019–2023 delay reasons, and same-task comparisons for the optional COVID analysis. Details: `docs/measure_report.md` §5.
 3. **Exposure window = the as-planned window** (planned start to first reported finish), measured as rates and averages.
    - Reason: an actual window grows with the delay itself, so the delay would mechanically inflate its own "causes".
    - The actual window is kept as a sensitivity check.

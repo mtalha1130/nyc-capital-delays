@@ -1,8 +1,13 @@
 # Progress Report
 
-*Status as of Friday, November 20, 2026, at the end of Phase 1 (Load / Define).*
+*Status as of Friday, November 20, 2026, at the end of Phase 2 (Measure).*
 
-**Status.** Phases 0 and 1 are complete, on schedule.
+**Status.** Phases 0, 1 and 2 are complete, ahead of schedule.
+- **Phase 2, measure:** every project has a status, and none is dropped. Of 2,177 measured projects:
+  - 65.5% slipped at least once.
+  - Open projects have slipped a median 16.5% of their planned length so far.
+  - Our date handling reproduces the State Comptroller's "64% delayed" within 2–3 points (two of three readings of its method), and its delay-reason table exactly.
+  - Details: [`measure_report.md`](measure_report.md).
 - **Phase 0, research and data:** all 13 planned data sources are downloaded and profiled.
   - Details: [`data_sources.md`](data_sources.md); research summary: [`research.md`](research.md).
 - **Phase 1, load and define:**
@@ -19,7 +24,9 @@
 1. **Schools are out of scope:** they are not in the City's Capital Projects Dashboard.
 2. **A "project" is the agency's project ID (PID), not the FMS budget ID**, because schedules exist only per PID.
 3. **Permit-based factors use 2022 onward only.**
-4. **Measured delay is a lower bound** (the dashboard history starts in May 2023). A second measure uses the older OMB data with original planned dates; 81.2% of projects can be matched to it.
+4. **Measured delay is a lower bound** (the dashboard history starts in May 2023).
+   - The planned second measure from the older OMB data was **dropped in Phase 2**. Its "original" dates are reset between releases, and each release lists only part of a project's tasks.
+   - The older data is still used for the State Comptroller check, the delay reasons, and the optional COVID analysis.
 
 ## tasks
 
@@ -30,7 +37,7 @@
 | 3 | Research summary: published causes of delay | Nov 18 | ✅ Done | [`research.md`](research.md) |
 | 4 | Environment: venv, packages, PuLP 4.2 test | Nov 18 | ✅ Done | `requirements.txt`, `code/00_check_pulp.py` |
 | 5 | Phase 1, Load: MySQL on port 3307, joins, one row per project | Nov 23 | ✅ Done (Nov 20) | `docker-compose.yml`, `code/sql/`, [`match_rates.md`](match_rates.md) |
-| 6 | Phase 2, Measure: slip %, open vs finished, delay-reason Pareto | Nov 25 | Not started | |
+| 6 | Phase 2, Measure: slip %, open vs finished, delay-reason Pareto | Nov 25 | ✅ Done (Nov 20) | [`measure_report.md`](measure_report.md), `reports/figures/` |
 | 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | Not started | |
 | 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | Not started | |
 | 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | Not started | |
@@ -42,7 +49,8 @@
 | # | At-risk item | Why it's at risk | Suggested resolution |
 |---|---|---|---|
 | 1 | Coverage of the City's data | The dashboard holds only 46.8% of capital FMS IDs (NYC Comptroller), and only 49.1% of dashboard FMS IDs have a schedule (a PID) | State findings for tracked, non-school projects only; report coverage and the match rate of every join (done in [`match_rates.md`](match_rates.md)) |
-| 2 | Delay measured too low | The history starts in May 2023, and schedules begin only at the design phase | Second slip measure from the 2019–2023 OMB data (81.2% of projects match); check that it reproduces the State Comptroller's "64% delayed" |
+| 2 | Delay measured too low | The history starts in May 2023, and schedules begin only at the design phase; the older OMB data turned out unusable for a second measure | State clearly that measured slip is a lower bound. The date handling was validated against the State Comptroller's published figures (done) |
+| 2b | Finished projects look better than open ones | When a project finishes, its actual date is earlier than the last forecast 53.8% of the time; 15.4% of those last forecasts were already stale | Report finished and open projects separately (done); in Phase 3, check whether results hold for each group |
 | 3 | Few delay reasons | Reasons appear on 2,455 of 22,464 history rows; the Comptroller found only 52.4% of delayed projects list one | Show "no reason given" in the Pareto chart, and don't rely on reason codes in the regression |
 | 4 | Data-entry errors | Placeholder and typo dates (1901, 1775, 3026); 23.6% of history rows have no completion date | Fixed rule in Phase 2: dates outside 1990–2045 become missing, with counts reported; use the first and last non-missing forecast |
 | 5 | Location-based factors | Only 54.8% of projects can be mapped (36.9% points, 17.8% polygon centroids), and 7.3% are multi-site (spread over 1 km) | Report the sample size per factor; leave multi-site projects out of the 250 m permit counts |
