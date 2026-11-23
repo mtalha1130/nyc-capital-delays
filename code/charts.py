@@ -23,9 +23,12 @@ SAVE_SCALE = 2   # ... and saved at twice that for sharp images
 
 THEMES = {
     "light": {"surface": "#fcfcfb", "ink": "#0b0b0b", "ink2": "#52514e", "muted": "#898781",
-              "grid": "#e1e0d9", "axis": "#c3c2b7", "series": ["#2a78d6", "#eb6834"]},
+              "grid": "#e1e0d9", "axis": "#c3c2b7", "series": ["#2a78d6", "#eb6834"],
+              # diverging pair for signs (below/above zero): blue <-> red
+              "negative": "#2a78d6", "positive": "#e34948"},
     "dark": {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#898781",
-             "grid": "#2c2c2a", "axis": "#383835", "series": ["#3987e5", "#d95926"]},
+             "grid": "#2c2c2a", "axis": "#383835", "series": ["#3987e5", "#d95926"],
+             "negative": "#3987e5", "positive": "#e66767"},
 }
 plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
 
@@ -67,15 +70,17 @@ def pixel_scale(ax):
 
 
 def hbar(ax, y, value, color, scale, thickness_px=18, radius_px=4):
-    """Horizontal bar from 0 to `value`: rounded at the value end, square at the axis."""
+    """Horizontal bar from 0 to `value` (negative values go left): rounded at the value
+    end, square at the axis."""
     x_per_px, y_per_px = scale
     height = thickness_px * y_per_px
-    r_px = min(radius_px, value / x_per_px / 2)
-    ax.add_patch(FancyBboxPatch((0, y - height / 2), value, height, linewidth=0, facecolor=color,
-                                boxstyle=f"round,pad=0,rounding_size={r_px * x_per_px}",
+    length = abs(value)
+    r = min(radius_px, length / x_per_px / 2) * x_per_px
+    ax.add_patch(FancyBboxPatch((min(0, value), y - height / 2), length, height, linewidth=0,
+                                facecolor=color, boxstyle=f"round,pad=0,rounding_size={r}",
                                 mutation_aspect=y_per_px / x_per_px))
-    ax.add_patch(Rectangle((0, y - height / 2), value - r_px * x_per_px, height, linewidth=0,
-                           facecolor=color))
+    square_from = 0 if value >= 0 else value + r      # cover the rounding at the axis end
+    ax.add_patch(Rectangle((square_from, y - height / 2), length - r, height, linewidth=0, facecolor=color))
 
 
 def vbar(ax, x, value, color, scale, thickness_px=18, radius_px=4):

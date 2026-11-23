@@ -60,6 +60,11 @@
 6. **Map:** includes CPDB polygon centroids. Unmapped projects still count in the KPIs and charts.
 7. **Monthly series:** FRED first, BLS fallback.
 
+**Modeling choices made in Phase 3 (2026-11-22, evidence in `docs/analysis_report.md`):**
+- **Agency enters the regression as a "managed by DDC" flag next to project type.** Most agencies build almost only one type (for example, 99% of NYPD projects are public-safety projects), so full agency and type dummies would be near-duplicates. A full agency-dummy version is kept as a robustness check.
+- **Price growth and supply-chain pressure are combined into one index in the regression.** The two correlate at r = 0.96 with variance inflation factors near 15. The Spearman table still shows each one separately.
+- **Missing permit counts, legacy budget growth and funding split use the missing-indicator method:** the training mean plus a 0/1 flag. That way no measured project is dropped.
+
 ## Phases
 
 ### Phase 0: Research and plan (done Nov 17–18)

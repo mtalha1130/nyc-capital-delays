@@ -1,8 +1,13 @@
 # Progress Report
 
-*Status as of Friday, November 20, 2026, at the end of Phase 2 (Measure).*
+*Status as of Sunday, November 22, 2026, at the end of Phase 3 (Analyze).*
 
-**Status.** Phases 0, 1 and 2 are complete, ahead of schedule.
+**Status.** Phases 0 to 3 are complete, ahead of schedule.
+- **Phase 3, analyze:** each project's exposure to weather, prices, supply chain, jobs and nearby permits is measured over its planned window. Spearman correlations and our own normal-equation regression are done.
+  - The regression is cross-checked against numpy and statsmodels, matching to about 1e-13.
+  - It predicts held-out projects 17.6% better than the average (test R² 0.47).
+  - Project type, size and pre-tracking budget growth are associated with slip. Nearby utility street work, nearby building permits, weather, and price/supply-chain pressure are not.
+  - Details: [`analysis_report.md`](analysis_report.md).
 - **Phase 2, measure:** every project has a status, and none is dropped. Of 2,177 measured projects:
   - 65.5% slipped at least once.
   - Open projects have slipped a median 16.5% of their planned length so far.
@@ -38,7 +43,7 @@
 | 4 | Environment: venv, packages, PuLP 4.2 test | Nov 18 | ✅ Done | `requirements.txt`, `code/00_check_pulp.py` |
 | 5 | Phase 1, Load: MySQL on port 3307, joins, one row per project | Nov 23 | ✅ Done (Nov 20) | `docker-compose.yml`, `code/sql/`, [`match_rates.md`](match_rates.md) |
 | 6 | Phase 2, Measure: slip %, open vs finished, delay-reason Pareto | Nov 25 | ✅ Done (Nov 20) | [`measure_report.md`](measure_report.md), `reports/figures/` |
-| 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | Not started | |
+| 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | ✅ Done (Nov 22) | [`analysis_report.md`](analysis_report.md), `code/regression.py` |
 | 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | Not started | |
 | 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | Not started | |
 | 10 | Phase 6, Report: README, one-page status report | Dec 14 | Not started | |
@@ -55,7 +60,7 @@
 | 4 | Data-entry errors | Placeholder and typo dates (1901, 1775, 3026); 23.6% of history rows have no completion date | Fixed rule in Phase 2: dates outside 1990–2045 become missing, with counts reported; use the first and last non-missing forecast |
 | 5 | Location-based factors | Only 54.8% of projects can be mapped (36.9% points, 17.8% polygon centroids), and 7.3% are multi-site (spread over 1 km) | Report the sample size per factor; leave multi-site projects out of the 250 m permit counts |
 | 6 | Budgets of projects that share an FMS ID | 226 projects (6.2%) share an FMS ID; its budget is split evenly, which is an approximation | Flag these projects (`has_shared_fms`) and check that results hold without them |
-| 7 | Time-related factors move together | Prices, supply chain pressure and employment all trend with calendar time | Measure them over each project's *planned* window, add reporting-year dummies, check the condition number, report Spearman first |
+| 7 | Time-related factors move together | Price growth and supply-chain pressure correlate at r = 0.96, and all citywide factors differ between projects only through timing | Done: combined the two into one index (all variance inflation factors now ≤ 2.3), measured over planned windows, and stated the timing caveat in the report |
 | 8 | Network and environment | FRED blocked; dropped connections | Done: BLS fallback, resumable downloads that retry dropped connections, cached raw files |
 | 9 | Schedule | Thanksgiving week, and each phase waits for review | If behind, cut in this order: NYT news counts, COVID analysis, DOB permit factor, extra charts |
 
