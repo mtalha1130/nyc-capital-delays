@@ -135,6 +135,11 @@
 
 ### Phase 6: Report (Dec 12–14)
 - README, `reports/status_report.md` (one page), pinned `requirements.txt`, limitations.
+- **As built (Nov 23):**
+  - The README replaces the two-line placeholder from the GitHub repo. It has six key findings with numbers, a DMAIC table, screenshots (light and dark), run and deploy steps, and nine limitations.
+  - The status report is a one-page leadership summary (schedule status Red), with risks, recommendations and decisions needed.
+  - Screenshots come from `code/take_screenshots.py` (Playwright with the installed Edge; dev only).
+  - `requirements.txt` now also pins `altair`, which `app.py` imports.
 
 ## Timeline
 

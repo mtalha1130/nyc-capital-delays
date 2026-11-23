@@ -1,8 +1,13 @@
 # Progress Report
 
-*Status as of Monday, November 23, 2026, at the end of Phase 5 (Control).*
+*Status as of Monday, November 23, 2026, at the end of Phase 6 (Report).*
 
-**Status.** Phases 0 to 5 are complete, ahead of schedule.
+**Status.** All six phases are complete, three weeks ahead of the December 14 target.
+- **Phase 6, report:**
+  - [`README.md`](../README.md) has the question, key findings with numbers at the top, screenshots, how to run and deploy, and a list of limitations.
+  - [`reports/status_report.md`](../reports/status_report.md) is the one-page status report for leadership: findings, risks, and four recommendations.
+  - Every number in both was re-computed from the data before writing.
+  - What remains is deploying the dashboard after the merge to `main`, plus the optional stretch goals.
 - **Phase 5, control:** an interactive Streamlit dashboard (`app.py`).
   - **Map:** 3D project blocks, colored by slip and sized by planned length. Height switches between budget, duration and slip days. Clicking a borough filters the whole page.
   - **Panels:** KPI cards, slip by agency, our regression, and a live PuLP optimizer panel whose picks are outlined on the map.
@@ -56,7 +61,7 @@
 | 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | ✅ Done (Nov 22) | [`analysis_report.md`](analysis_report.md), `code/regression.py` |
 | 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | ✅ Done (Nov 22) | [`optimization_report.md`](optimization_report.md), `code/optimizer.py` |
 | 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | ✅ Built and tested (Nov 23); deploy after the merge to main | `app.py`, `app_data/`, `code/10_build_app_data.py` |
-| 10 | Phase 6, Report: README, one-page status report | Dec 14 | Not started | |
+| 10 | Phase 6, Report: README, one-page status report | Dec 14 | ✅ Done (Nov 23) | [`README.md`](../README.md), [`reports/status_report.md`](../reports/status_report.md) |
 | – | Stretch: COVID difference-in-differences; NYT news counts | only if ahead | Not started | |
 
 ## red flags
@@ -79,10 +84,8 @@
 
 ## next steps
 
-The plan follows Six Sigma DMAIC (full plan: [`plans/project_plan.md`](../plans/project_plan.md)). Define, Measure, Analyze, Improve and Control are done; what remains:
-- **Deploy the dashboard:** after the `talha` branch is merged to `main`, create the app on Streamlit Community Cloud from `app.py`. The default Python 3.12 works.
-- **Report (Phase 6, Dec 12–14):**
-  - a README with the question, screenshots and key findings with numbers at the top
-  - a one-page status report for leadership (`reports/status_report.md`)
-  - a short list of limitations
+The plan follows Six Sigma DMAIC (full plan: [`plans/project_plan.md`](../plans/project_plan.md)). Every phase is done; what remains:
+- **Deploy the dashboard:**
+  - After the `talha` branch is merged to `main`, create the app on Streamlit Community Cloud from `app.py`. The default Python 3.12 works.
+  - Then add the live link at the top of the README.
 - **Stretch, only if time allows:** the COVID difference-in-differences comparison and NYT news counts.

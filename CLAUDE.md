@@ -127,4 +127,7 @@ Phase 6 - Report:
     - tooltip values are HTML-escaped, so formatting goes in the template, with `white-space: pre-line` for line breaks
     - `st.altair_chart` ignores a chart's own height, so pass `height=`
   - Screenshots and click tests: Playwright, installed in the venv as a dev-only tool and not in `requirements.txt`, with `channel="msedge"` (the installed Edge).
+- Phase 6 (report):
+  - To refresh the README screenshots, start the app with `--client.toolbarMode minimal`, then run `code/take_screenshots.py <url>`.
+  - The README and `reports/status_report.md` quote numbers from the generated reports and `app_data/`. Re-check them if the pipeline is re-run.
 - Charts: use `code/charts.py`, which saves each figure in light and dark versions to `reports/figures/`. Series colors come in fixed order: blue `#2a78d6`, then orange `#eb6834` (dark: `#3987e5`, `#d95926`). Never a second y-axis; text in neutral ink. Node isn't installed, so the dataviz palette validator can't run here.
