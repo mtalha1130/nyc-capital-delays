@@ -1,8 +1,13 @@
 # Progress Report
 
-*Status as of Sunday, November 22, 2026, at the end of Phase 4 (Improve).*
+*Status as of Monday, November 23, 2026, at the end of Phase 5 (Control).*
 
-**Status.** Phases 0 to 4 are complete, ahead of schedule.
+**Status.** Phases 0 to 5 are complete, ahead of schedule.
+- **Phase 5, control:** an interactive Streamlit dashboard (`app.py`).
+  - **Map:** 3D project blocks, colored by slip and sized by planned length. Height switches between budget, duration and slip days. Clicking a borough filters the whole page.
+  - **Panels:** KPI cards, slip by agency, our regression, and a live PuLP optimizer panel whose picks are outlined on the map.
+  - **Data:** it runs from a small tracked `app_data/` folder, so it needs no MySQL and can be hosted free on Streamlit Community Cloud.
+  - **Control chart:** at each release, on average 29.2% of open projects show a later finish date. All 9 releases fall outside classic p-chart limits, which are only a few points wide with about 1,500 projects per release. None falls outside Laney p′ limits, which allow for the extra release-to-release variation ([Minitab](https://support.minitab.com/minitab/help-and-how-to/quality-and-process-improvement/control-charts/supporting-topics/understanding-attributes-control-charts/overdispersion-and-underdispersion), [Laney in Quality Digest](https://www.qualitydigest.com/sept07/departments/what_works.shtml)). Slipping is the system's normal behavior, so reducing it takes a process change.
 - **Phase 4, improve:** a PuLP 4.2 model chooses which of 648 open, at-risk projects get extra oversight under a staff-hour budget, with borough minimums and agency caps.
   - With the default assumptions (2,000 staff hours, 15% effectiveness), it picks 17 projects and avoids $224.9M of budget-weighted delay.
   - That is 8.5% more than a sensible rule of thumb.
@@ -14,7 +19,7 @@
   - Project type, size and pre-tracking budget growth are associated with slip. Nearby utility street work, nearby building permits, weather, and price/supply-chain pressure are not.
   - Details: [`analysis_report.md`](analysis_report.md).
 - **Phase 2, measure:** every project has a status, and none is dropped. Of 2,177 measured projects:
-  - 65.5% slipped at least once.
+  - 65.5% now finish later than first reported (net slip); 73.3% slipped at least once along the way.
   - Open projects have slipped a median 16.5% of their planned length so far.
   - Our date handling reproduces the State Comptroller's "64% delayed" within 2–3 points (two of three readings of its method), and its delay-reason table exactly.
   - Details: [`measure_report.md`](measure_report.md).
@@ -50,7 +55,7 @@
 | 6 | Phase 2, Measure: slip %, open vs finished, delay-reason Pareto | Nov 25 | ✅ Done (Nov 20) | [`measure_report.md`](measure_report.md), `reports/figures/` |
 | 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | ✅ Done (Nov 22) | [`analysis_report.md`](analysis_report.md), `code/regression.py` |
 | 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | ✅ Done (Nov 22) | [`optimization_report.md`](optimization_report.md), `code/optimizer.py` |
-| 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | Not started | |
+| 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | ✅ Built and tested (Nov 23); deploy after the merge to main | `app.py`, `app_data/`, `code/10_build_app_data.py` |
 | 10 | Phase 6, Report: README, one-page status report | Dec 14 | Not started | |
 | – | Stretch: COVID difference-in-differences; NYT news counts | only if ahead | Not started | |
 
@@ -69,18 +74,15 @@
 | 8 | Network and environment | FRED blocked; dropped connections | Done: BLS fallback, resumable downloads that retry dropped connections, cached raw files |
 | 9 | Schedule | Thanksgiving week, and each phase waits for review | If behind, cut in this order: NYT news counts, COVID analysis, DOB permit factor, extra charts |
 | 10 | Optimizer assumptions | Effectiveness, hours per project, staff hours and caps are assumptions, not measurements; budget weighting favors large projects | Every assumption is an input with a stated default. The sensitivity analysis shows how results move, and a days-only weighting is shown for comparison (done) |
+| 11 | Oversight picks off the map | 9 of the 17 default picks are citywide programs with no single location | The dashboard says how many picks are on the map, and lists all picks in a table (done) |
+| 12 | Free hosting | PuLP 4.2 needs Python 3.12 or newer | Community Cloud defaults to Python 3.12 ([Streamlit docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)); every pinned package has Linux wheels (checked) |
 
 ## next steps
 
-The plan follows Six Sigma DMAIC (full plan: [`plans/project_plan.md`](../plans/project_plan.md)):
-- **Measure (Phase 2, Nov 24–25):**
-  - Schedule slip as a % of planned length; the number and size of slips; open vs finished projects reported separately.
-  - A delay-reason Pareto chart.
-  - A check against the State Comptroller's 64%.
-- **Analyze (Phase 3, Nov 27–Dec 3):**
-  - Each project's exposure to bad weather, material prices, supply chain pressure, construction employment, and nearby DOT and DOB permits.
-  - Spearman correlations.
-  - Our own normal-equation regression, cross-checked against library results and validated on a 20% hold-out.
-- **Improve (Phase 4, Dec 4–7):** a PuLP model that chooses which open, at-risk projects get extra oversight under a staff-hour budget, with a sensitivity chart and the shadow price of staff time.
-- **Control (Phase 5, Dec 8–11):** an interactive 3D Streamlit dashboard, deployed free.
-- **Report (Phase 6, Dec 12–14):** a README with key findings, and a one-page status report for leadership.
+The plan follows Six Sigma DMAIC (full plan: [`plans/project_plan.md`](../plans/project_plan.md)). Define, Measure, Analyze, Improve and Control are done; what remains:
+- **Deploy the dashboard:** after the `talha` branch is merged to `main`, create the app on Streamlit Community Cloud from `app.py`. The default Python 3.12 works.
+- **Report (Phase 6, Dec 12–14):**
+  - a README with the question, screenshots and key findings with numbers at the top
+  - a one-page status report for leadership (`reports/status_report.md`)
+  - a short list of limitations
+- **Stretch, only if time allows:** the COVID difference-in-differences comparison and NYT news counts.

@@ -410,7 +410,14 @@ def main():
     report_regression(model, coefs, cross_check(model))
 
     train, test = split(d)
-    report_validation(pd.Series(evaluate(train, test)), cross_validate(d))
+    holdout = pd.Series(evaluate(train, test))
+    report_validation(holdout, cross_validate(d))
+    # saved for the Phase 5 dashboard (code/10_build_app_data.py copies them to app_data/)
+    coefs.to_csv(cfg.PROCESSED_DIR / "regression_coefficients.csv", index=False)
+    fit_summary = {"n": len(model["y"]), "r2_train": reg.r_squared(model["y"], model["X"].to_numpy() @ model["b"]),
+                   "test_r2": holdout["test R2"], "test_mae": holdout["model MAE"],
+                   "baseline_mae": holdout["baseline MAE (training mean)"]}
+    (cfg.PROCESSED_DIR / "regression_summary.json").write_text(json.dumps(fit_summary, indent=2), encoding="utf-8")
 
     report.line("## 5. Robustness: exposure coefficients across model variants")
     report.line()

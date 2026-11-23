@@ -127,6 +127,11 @@
   - a clickable borough `GeoJsonLayer` using `on_select="rerun"`
 - Sidebar filters, KPIs, charts, and the optimizer panel. Runs from parquet only.
 - Optional: a p-chart of the share of projects slipping in each release.
+- **As built (Nov 23):**
+  - `code/10_build_app_data.py` writes the tracked `app_data/` folder (about 460 KB): a slim `projects.parquet`, simplified borough outlines, the Phase 3 regression results, and the control-chart data. The app reads nothing else.
+  - A borough click copies the borough into the sidebar's borough filter, so one filter drives the whole page. The map then gets a new key to clear Streamlit's own selection, because Streamlit draws a selected shape fully opaque.
+  - The optimizer panel reuses `code/optimizer.py` and always plans citywide, whatever the filters. The shadow price is measured by re-solving the LP relaxation with one more staff hour.
+  - The p-chart was included. With about 1,500 projects per release, the classic limits flag all 9 releases, so the chart also shows Laney p′ limits, which correct for overdispersion. No release falls outside them.
 
 ### Phase 6: Report (Dec 12–14)
 - README, `reports/status_report.md` (one page), pinned `requirements.txt`, limitations.

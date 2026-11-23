@@ -100,7 +100,7 @@ Phase 6 - Report:
 ## Project notes (added by Claude, verified 2026-11-17)
 - Approved plan and decisions: `plans/project_plan.md`. Key ones:
   - project = PID
-  - primary slip baseline = first dashboard forecast; legacy original dates are the secondary measure
+  - slip baseline = first dashboard forecast; the planned legacy secondary measure was dropped in Phase 2 (see the legacy note below)
   - exposures over the as-planned window, as rates
   - regression on all tracked PIDs with 2+ forecasts, plus reporting-year dummies
   - deployment files in a tracked `app_data/` folder
@@ -118,4 +118,13 @@ Phase 6 - Report:
 - Git commit messages that contain double quotes break in Windows PowerShell 5.1. Write the message to a file in the scratchpad and run `git commit -F <file>`.
 - Phase 3 run order: `07_exposures.py` (a few minutes; the permit counts run in MySQL), then `08_analyze.py`. The regression lives in `code/regression.py` (normal equations). Model choices are recorded in `plans/project_plan.md`.
 - Phase 4: `code/optimizer.py` holds the model and the default inputs; the dashboard imports it. `09_optimize.py` runs the scenarios. Solve with `gapRel=0`. CBC reports "GapLimit" for some runs, but those still have a zero gap and are optimal. The shadow price is `-pi`, verified by re-solving with H + 1.
+- Phase 5 (dashboard):
+  - Run `10_build_app_data.py` after `09_optimize.py`; it needs MySQL for the control chart. It writes the tracked `app_data/` folder, the only data `app.py` reads.
+  - Start the dashboard with `.\venv\Scripts\streamlit.exe run app.py`.
+  - Streamlit 1.67 + pydeck quirks, all verified in headless Edge:
+    - a GeoJsonLayer with `line_width_units="pixels"` floods the canvas, so use meters plus `line_width_min_pixels`
+    - a selected object is drawn fully opaque and the rest of its layer is dimmed, so the map key changes after each borough click
+    - tooltip values are HTML-escaped, so formatting goes in the template, with `white-space: pre-line` for line breaks
+    - `st.altair_chart` ignores a chart's own height, so pass `height=`
+  - Screenshots and click tests: Playwright, installed in the venv as a dev-only tool and not in `requirements.txt`, with `channel="msedge"` (the installed Edge).
 - Charts: use `code/charts.py`, which saves each figure in light and dark versions to `reports/figures/`. Series colors come in fixed order: blue `#2a78d6`, then orange `#eb6834` (dark: `#3987e5`, `#d95926`). Never a second y-axis; text in neutral ink. Node isn't installed, so the dataviz palette validator can't run here.
