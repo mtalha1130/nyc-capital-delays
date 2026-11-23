@@ -1,8 +1,13 @@
 # Progress Report
 
-*Status as of Sunday, November 22, 2026, at the end of Phase 3 (Analyze).*
+*Status as of Sunday, November 22, 2026, at the end of Phase 4 (Improve).*
 
-**Status.** Phases 0 to 3 are complete, ahead of schedule.
+**Status.** Phases 0 to 4 are complete, ahead of schedule.
+- **Phase 4, improve:** a PuLP 4.2 model chooses which of 648 open, at-risk projects get extra oversight under a staff-hour budget, with borough minimums and agency caps.
+  - With the default assumptions (2,000 staff hours, 15% effectiveness), it picks 17 projects and avoids $224.9M of budget-weighted delay.
+  - That is 8.5% more than a sensible rule of thumb.
+  - One extra staff hour is worth about $106,000 at the margin.
+  - Details: [`optimization_report.md`](optimization_report.md).
 - **Phase 3, analyze:** each project's exposure to weather, prices, supply chain, jobs and nearby permits is measured over its planned window. Spearman correlations and our own normal-equation regression are done.
   - The regression is cross-checked against numpy and statsmodels, matching to about 1e-13.
   - It predicts held-out projects 17.6% better than the average (test R² 0.47).
@@ -44,7 +49,7 @@
 | 5 | Phase 1, Load: MySQL on port 3307, joins, one row per project | Nov 23 | ✅ Done (Nov 20) | `docker-compose.yml`, `code/sql/`, [`match_rates.md`](match_rates.md) |
 | 6 | Phase 2, Measure: slip %, open vs finished, delay-reason Pareto | Nov 25 | ✅ Done (Nov 20) | [`measure_report.md`](measure_report.md), `reports/figures/` |
 | 7 | Phase 3, Analyze: exposures, Spearman, own regression, validation | Dec 3 | ✅ Done (Nov 22) | [`analysis_report.md`](analysis_report.md), `code/regression.py` |
-| 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | Not started | |
+| 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | ✅ Done (Nov 22) | [`optimization_report.md`](optimization_report.md), `code/optimizer.py` |
 | 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | Not started | |
 | 10 | Phase 6, Report: README, one-page status report | Dec 14 | Not started | |
 | – | Stretch: COVID difference-in-differences; NYT news counts | only if ahead | Not started | |
@@ -63,6 +68,7 @@
 | 7 | Time-related factors move together | Price growth and supply-chain pressure correlate at r = 0.96, and all citywide factors differ between projects only through timing | Done: combined the two into one index (all variance inflation factors now ≤ 2.3), measured over planned windows, and stated the timing caveat in the report |
 | 8 | Network and environment | FRED blocked; dropped connections | Done: BLS fallback, resumable downloads that retry dropped connections, cached raw files |
 | 9 | Schedule | Thanksgiving week, and each phase waits for review | If behind, cut in this order: NYT news counts, COVID analysis, DOB permit factor, extra charts |
+| 10 | Optimizer assumptions | Effectiveness, hours per project, staff hours and caps are assumptions, not measurements; budget weighting favors large projects | Every assumption is an input with a stated default. The sensitivity analysis shows how results move, and a days-only weighting is shown for comparison (done) |
 
 ## next steps
 
