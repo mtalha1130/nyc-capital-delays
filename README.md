@@ -17,8 +17,9 @@ The data covers 3,668 City capital projects that have a schedule in the [NYC Cap
    - Of 2,177 projects with a measured slip, 65.5% now finish later than their first reported date, and 73.3% slipped at least once.
    - Open projects have already slipped a median **16.5% of their planned length (364 days)**.
    - Tracking only starts in May 2023, so the real slip is larger.
-2. **Finished projects look on time, partly because late forecasts are stale.**
-   - The median finished project shows 0% slip.
+2. **Finished projects split almost evenly between early and late, so their median slip is a misleading 0%.**
+   - 45.8% finished after their first reported date, 46.4% before it, and 7.7% on it.
+   - 43% were first reported less than a year before their planned finish, which left little time to slip.
    - When a project finishes, its actual date is earlier than its last forecast 53.8% of the time.
    - 15.4% of those last forecasts were already in the past when they were published.
 3. **Project type is the strongest signal.** These figures hold other factors fixed, against a similar parks project:
@@ -63,17 +64,25 @@ The data covers 3,668 City capital projects that have a schedule in the [NYC Cap
 
 ## The dashboard
 
-- **3D map:** each project is a block.
-  - Width shows planned duration.
-  - Height switches between budget, planned duration, and slip days.
-  - Color runs from green (on time) to red (late).
-  - Hover for details. Click a borough to filter the whole page.
+- **3D map, Projects view:** each project with an exact location is a slim block.
+  - The footprint shows planned duration, from 60 m to 200 m across.
+  - Height switches between budget, planned duration, and slip days. It is capped, so a few huge projects can't hide the rest.
+  - Color shows slip in four groups: grey (on time or early), light orange (under 25% late), orange (25–100% late), and red (more than double the planned length). Projects without a measured slip lie flat.
+  - Borough outlines and names sit on a basemap without place names.
+  - Hover for details. Pick a borough in the sidebar, or click it on the map, to fly there and filter the whole page.
+- **3D map, Neighborhoods view:**
+  - One shape per [community district](https://data.cityofnewyork.us/d/5crt-au7u), colored by the median slip of its projects and raised a little by their total budget.
+  - Projects without an exact location count here when the City's data names their district.
 - **Filters:** borough, agency, project type, phase, budget, completion date, and slip %. Projects without a measured slip stay in view unless you choose to hide them.
 - **KPI cards, slip by agency, and the regression:** the agency chart shows open and finished projects separately, and the regression chart shows 95% intervals.
-- **Optimizer panel:** set staff hours and effectiveness, then press Run. PuLP re-solves, and the chosen projects get blue rings and outlines on the map.
+- **Optimizer panel:**
+  - Set staff hours and effectiveness, then press Run, and PuLP re-solves.
+  - To see the chosen projects on the map, turn on "Fade projects not chosen for oversight". The picks turn cyan and everything else fades.
 - **Control chart:** the share of open projects slipping at each release, with classic and Laney p′ limits.
 
-![Brooklyn close-up: 3D blocks sized by budget and planned duration, colored by slip, with an oversight pick outlined in blue](reports/screenshots/dashboard_brooklyn.png)
+![Brooklyn close-up: slim blocks sized by planned duration and budget, colored grey to red by slip, inside the outlined borough](reports/screenshots/dashboard_brooklyn.png)
+
+![Neighborhoods view: community districts colored by median slip and raised by total budget](reports/screenshots/dashboard_neighborhoods.png)
 
 ![Analyze section: median slip by managing agency, and regression coefficients with 95% intervals](reports/screenshots/dashboard_analysis.png)
 
@@ -143,7 +152,7 @@ docker-compose.yml      MySQL 8.4 on port 3307
   - Capital Projects Dashboard: [budget and schedule](https://data.cityofnewyork.us/d/fb86-vt7u), [schedule history](https://data.cityofnewyork.us/d/95tx-snak), [budget history](https://data.cityofnewyork.us/d/qj5n-h5qp)
   - Capital Projects Database: [points](https://data.cityofnewyork.us/d/h2ic-zdws), [polygons](https://data.cityofnewyork.us/d/9jkp-n57r), [all projects](https://data.cityofnewyork.us/d/fi59-268w)
   - Legacy OMB data: [dollars](https://data.cityofnewyork.us/d/wa2y-rh4b), [milestones](https://data.cityofnewyork.us/d/s7yh-frbm)
-  - [Borough boundaries](https://data.cityofnewyork.us/d/gthc-hcne)
+  - [Borough boundaries](https://data.cityofnewyork.us/d/gthc-hcne) and [community districts](https://data.cityofnewyork.us/d/5crt-au7u)
   - [DOT street construction permits](https://data.cityofnewyork.us/d/tqtj-sjs8)
   - [DOB NOW approved permits](https://data.cityofnewyork.us/d/rbx6-tga4)
 - **Weather:** [NOAA GHCN-Daily, Central Park](https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00094728/detail).
@@ -164,7 +173,9 @@ Columns used, measured date ranges and caveats: [`docs/data_sources.md`](docs/da
    - Weather, prices and jobs are citywide series that differ between projects only through timing.
    - The regression leaves 53% of the variation unexplained.
 5. **Locations:**
-   - 55% of projects have a map location. Multi-site projects are placed at the center of their sites.
+   - 1,742 projects (47%) have an exact location and are drawn on the map.
+   - 267 more are mapped only to the middle of sites more than 1 km apart, or of a whole large park. 1,659 have no location.
+   - Those 1,926 aren't drawn as blocks. The Neighborhoods view counts the 422 whose district the City's data names.
    - The permit factors start in 2022. The street-work factor ends in July 2025, when NYC DOT stopped publishing permit locations.
 6. **Shared budget IDs:** 226 projects share one, and its budget is split evenly between them.
 7. **Delay reasons are sparse:** 41% of schedule pushes give no reason.

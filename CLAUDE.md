@@ -127,6 +127,14 @@ Phase 6 - Report:
     - tooltip values are HTML-escaped, so formatting goes in the template, with `white-space: pre-line` for line breaks
     - `st.altair_chart` ignores a chart's own height, so pass `height=`
   - Screenshots and click tests: Playwright, installed in the venv as a dev-only tool and not in `requirements.txt`, with `channel="msedge"` (the installed Edge).
+  - Map design, per the user's Nov 24 request:
+    - Blocks are drawn only for projects with an exact location (`exact_location`: every mapped site within 1 km of the point; 1,742 projects). Never draw approximate locations as blocks.
+    - Footprints run 60–200 m (square root of planned duration), opacity 0.9, height capped near the 95th percentile.
+    - Four slip colors: grey `#8a8f98` (on time or early), `#fdd49e` (under 25% late), `#fc8d59` (25–100%), `#d7301f` (more than double). No green.
+    - CARTO no-label basemap matched to the theme. Borough lines are white on the dark map and dark grey on the light one, with TextLayer labels.
+    - Picks turn cyan only when "Fade projects not chosen for oversight" is on (off by default).
+    - The Neighborhoods view uses DCP community districts (`5crt-au7u`, in `app_data/`).
+  - pydeck turns plain strings into JavaScript expressions (`"@@=..."`). Wrap literal string props such as `font_family` or a text anchor in `pydeck.types.String(...)`.
 - Phase 6 (report):
   - To refresh the README screenshots, start the app with `--client.toolbarMode minimal`, then run `code/take_screenshots.py <url>`.
   - The README and `reports/status_report.md` quote numbers from the generated reports and `app_data/`. Re-check them if the pipeline is re-run.

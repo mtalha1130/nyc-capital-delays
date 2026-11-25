@@ -2,8 +2,10 @@
 
 Streamlit Community Cloud only sees the files in git, and data/ is git-ignored (it holds
 the raw downloads), so this script copies just what app.py needs into app_data/:
-  projects.parquet             one row per project, only the columns the app uses
+  projects.parquet             one row per project, only the columns the app uses, plus
+                               exact_location and district (see assign_districts)
   boroughs.geojson             official borough outlines, simplified to keep the file small
+  community_districts.geojson  DCP community districts (and joint interest areas), simplified
   regression_coefficients.csv  Phase 3 coefficients (written by 08_analyze.py)
   regression_summary.json      Phase 3 fit statistics (written by 08_analyze.py)
   control_chart.csv            p-chart data: share of open projects whose finish date
@@ -14,32 +16,108 @@ Run after 09_optimize.py (MySQL must be running for the control chart):
 """
 import json
 import math
+import re
 import shutil
 
 import numpy as np
 import pandas as pd
 import shapely
 from shapely.geometry import mapping, shape
+from shapely.ops import polylabel
 from sqlalchemy import text
 
 import config as cfg
 import db
+import helpers
 
 APP_DIR = cfg.PROJECT_ROOT / "app_data"
 BOROUGHS = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]   # the app relies on this order
+# DCP Community Districts, clipped to the shoreline: 59 districts plus 12 "joint interest
+# areas" (major parks and airports that belong to no district). BoroCD = borough code x 100
+# + district number, with borough codes 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island.
+DISTRICTS_URL = f"{cfg.SOCRATA_BASE}/resource/5crt-au7u.geojson"
+BORO_BY_CODE = {1: "Manhattan", 2: "Bronx", 3: "Brooklyn", 4: "Queens", 5: "Staten Island"}
+CODE_BY_BORO = {name: code for code, name in BORO_BY_CODE.items()}
+# A project's map point counts as its exact location only if every one of its mapped sites lies
+# within 1 km of it (the same 1 km rule as the Phase 3 multi-site flag). Otherwise the point is
+# the center of several separate sites, a large park, or a long corridor, not where work happens.
+EXACT_SPREAD_M = 1000
 APP_COLUMNS = ["pid", "project_name", "managing_agency", "project_type", "phase", "borough",
                "lat", "lon", "location_source", "location_spread_m", "status", "is_open",
                "total_budget", "planned_start", "first_reported_finish", "latest_finish", "latest_date_type",
                "planned_days", "slip_days", "slip_pct", "slip_band", "n_slips",
                "predicted_slip_pct", "at_risk", "oversight_selected"]
 SIMPLIFY_DEGREES = 0.0002     # about 20 m: invisible at city zoom, and the file shrinks ~20x
-MAP_SIZE_PX = (1000, 560)     # roughly the dashboard map, used to pick each borough's zoom
+MAP_SIZE_PX = (1000, 600)     # roughly the dashboard map, used to pick each borough's zoom
 
 
-def build_projects():
-    p = pd.read_parquet(cfg.PROCESSED_DIR / "projects.parquet")[APP_COLUMNS]
+def build_projects(district_shapes):
+    p = pd.read_parquet(cfg.PROCESSED_DIR / "projects.parquet")[APP_COLUMNS + ["community_board"]]
+    p["exact_location"] = p["lat"].notna() & (p["location_spread_m"] <= EXACT_SPREAD_M)
+    p["district"], p["district_source"] = assign_districts(p, district_shapes)
     p.to_parquet(APP_DIR / "projects.parquet", index=False)
     return p
+
+
+def single_district(community_board):
+    """BoroCD of the one community district named in the City's community_board field, e.g.
+    "Brooklyn 01" -> 301 and "Queens, Queens 07" -> 407. None when the field names only a
+    borough, "Citywide", or several districts."""
+    if not isinstance(community_board, str):
+        return None
+    found = {CODE_BY_BORO[b] * 100 + int(n)
+             for b, n in re.findall(r"(Manhattan|Bronx|Brooklyn|Queens|Staten Island) (\d{2})\b", community_board)}
+    return found.pop() if len(found) == 1 else None
+
+
+def assign_districts(p, district_shapes):
+    """District of each project: the district shape that contains its exact location;
+    otherwise (no exact location, or a point just off the shoreline) the single district
+    named in the community_board field, if there is one."""
+    district = pd.Series(np.nan, index=p.index)
+    lon, lat = p["lon"].fillna(0).to_numpy(), p["lat"].fillna(0).to_numpy()
+    for code, geom in district_shapes.items():
+        district[p["exact_location"].to_numpy() & shapely.contains_xy(geom, lon, lat)] = code
+    from_map = district.notna()
+    district = district.fillna(p["community_board"].map(single_district).astype(float))
+    source = np.where(from_map, "exact location", np.where(district.notna(), "community board field", "unknown"))
+    return district.astype("Int64"), source
+
+
+def build_districts():
+    """Simplified district shapes for the Neighborhoods view, in BoroCD order."""
+    raw_path = cfg.RAW_DIR / "community_districts.geojson"
+    helpers.download_file(DISTRICTS_URL, raw_path, params={"$limit": 500})
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    shapes, features = {}, []
+    for f in sorted(raw["features"], key=lambda f: int(float(f["properties"]["boro_cd"]))):
+        code = int(float(f["properties"]["boro_cd"]))
+        borough, number = BORO_BY_CODE[code // 100], code % 100
+        is_jia = number > 18           # districts are numbered 1-18 in each borough; JIAs start at 26
+        name = (f"{borough} joint interest area {number} (major park or airport)" if is_jia
+                else f"{borough} Community District {number}")
+        shapes[code] = shape(f["geometry"])
+        small = shapely.set_precision(shapes[code].simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
+        features.append({"type": "Feature", "geometry": mapping(small),
+                         "properties": {"district": code, "borough": borough, "name": name, "is_jia": is_jia}})
+    out = APP_DIR / "community_districts.geojson"
+    out.write_text(json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
+    return shapes, out
+
+
+def placement_check(p, district_shapes, borough_shapes):
+    """Are any projects placed at a borough or district center? (Placeholder locations
+    would pile up there.) Counts projects within 100 m of each kind of center."""
+    xy = p.loc[p["lat"].notna(), ["lon", "lat"]].to_numpy()
+    near = {}
+    for kind, shapes in [("borough", borough_shapes), ("district", district_shapes)]:
+        count = 0
+        for geom in shapes.values():
+            for center in (geom.centroid, geom.representative_point()):
+                meters = np.hypot((xy[:, 0] - center.x) * 84_400, (xy[:, 1] - center.y) * 111_000)
+                count += int((meters < 100).sum())
+        near[kind] = count
+    return near
 
 
 def zoom_to_fit(bounds):
@@ -58,15 +136,19 @@ def build_boroughs():
     for name in BOROUGHS:
         geom = by_name[name]
         small = shapely.set_precision(geom.simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
-        center = geom.representative_point()        # always inside the borough, unlike a centroid
+        min_lon, min_lat, max_lon, max_lat = geom.bounds        # the camera frames the whole borough
+        largest = max(geom.geoms, key=lambda part: part.area)   # the label goes on the main landmass,
+        label = polylabel(largest, tolerance=0.0005)            # at the point farthest from its edges
         features.append({"type": "Feature", "geometry": mapping(small),
-                         "properties": {"borough": name, "center_lat": round(center.y, 5),
-                                        "center_lon": round(center.x, 5), "zoom": zoom_to_fit(geom.bounds)}})
+                         "properties": {"borough": name, "center_lat": round((min_lat + max_lat) / 2, 5),
+                                        "center_lon": round((min_lon + max_lon) / 2, 5),
+                                        "zoom": zoom_to_fit(geom.bounds),
+                                        "label_lat": round(label.y, 5), "label_lon": round(label.x, 5)}})
     out = APP_DIR / "boroughs.geojson"
     out.write_text(json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
     points_before = sum(shapely.get_num_coordinates(g) for g in by_name.values())
     points_after = sum(shapely.get_num_coordinates(shape(f["geometry"])) for f in features)
-    return out, points_before, points_after
+    return out, points_before, points_after, by_name
 
 
 def build_control_chart(engine):
@@ -111,11 +193,24 @@ def build_control_chart(engine):
 
 def main():
     APP_DIR.mkdir(exist_ok=True)
-    p = build_projects()
-    print(f"projects.parquet: {len(p):,} projects, {p['lat'].notna().sum():,} with a map location")
-
-    out, before, after = build_boroughs()
+    out, before, after, borough_shapes = build_boroughs()
     print(f"boroughs.geojson: {before:,} -> {after:,} boundary points, {out.stat().st_size / 1e3:,.0f} KB")
+    district_shapes, out = build_districts()
+    jias = sum(code % 100 > 18 for code in district_shapes)
+    print(f"community_districts.geojson: {len(district_shapes) - jias} districts + {jias} joint interest areas, "
+          f"{out.stat().st_size / 1e3:,.0f} KB")
+
+    p = build_projects(district_shapes)
+    mapped, exact = p["lat"].notna(), p["exact_location"]
+    print(f"projects.parquet: {len(p):,} projects; {mapped.sum():,} with a map point, of which {exact.sum():,} are "
+          f"exact and {(mapped & ~exact).sum():,} are the center of sites more than {EXACT_SPREAD_M:,} m apart; "
+          f"{(~mapped).sum():,} have no map point -> {(~exact).sum():,} without an exact location")
+    print("  district from:", pd.Series(p["district_source"]).value_counts().to_dict())
+    no_exact = p[~exact]
+    print(f"  of the {len(no_exact):,} without an exact location, {no_exact['district'].notna().sum():,} have a "
+          "district from the community_board field")
+    print("  projects within 100 m of a borough / district center or representative point:",
+          placement_check(p, district_shapes, borough_shapes))
 
     for name in ["regression_coefficients.csv", "regression_summary.json"]:
         shutil.copy(cfg.PROCESSED_DIR / name, APP_DIR / name)

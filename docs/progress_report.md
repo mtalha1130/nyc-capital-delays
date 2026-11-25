@@ -8,6 +8,11 @@
   - [`reports/status_report.md`](../reports/status_report.md) is the one-page status report for leadership: findings, risks, and four recommendations.
   - Every number in both was re-computed from the data before writing.
   - What remains is deploying the dashboard after the merge to `main`, plus the optional stretch goals.
+- **Map clean-up (Nov 24):**
+  - Slim, opaque blocks are drawn only where a project's location is exact (1,742 projects).
+  - Four slip colors, borough outlines and names on a basemap without place names, and a camera framed on the five boroughs.
+  - A new Neighborhoods view shows community districts.
+  - The "median slip, finished" card (0.0%) became "finished late" (45.8%). Finished projects split 45.8% late, 46.4% early and 7.7% on time, so the median hid the picture.
 - **Phase 5, control:** an interactive Streamlit dashboard (`app.py`).
   - **Map:** 3D project blocks, colored by slip and sized by planned length. Height switches between budget, duration and slip days. Clicking a borough filters the whole page.
   - **Panels:** KPI cards, slip by agency, our regression, and a live PuLP optimizer panel whose picks are outlined on the map.

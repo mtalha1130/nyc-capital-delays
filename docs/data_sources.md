@@ -17,6 +17,7 @@ Row counts, column names and date ranges come from the generated report [`source
 | 5 | [Legacy CPDD: Dollars](https://data.cityofnewyork.us/d/wa2y-rh4b) | Mayor's Office of Management and Budget | 72,437 | 14 releases, 2019-04 to 2023-10 | original budget, delay reasons, borough |
 | 6 | [Legacy CPDD: Milestones](https://data.cityofnewyork.us/d/s7yh-frbm) | Mayor's Office of Management and Budget | 497,727 | 14 releases, 2019-04 to 2023-10 | original vs current task dates |
 | 7 | [Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) | Dept. of City Planning | 5 shapes | updated 2026-11-02 | clickable borough map layer |
+| 7b | [Community Districts](https://data.cityofnewyork.us/d/5crt-au7u) | Dept. of City Planning | 71 shapes (59 districts + 12 joint interest areas) | updated 2026-11-02 | dashboard Neighborhoods view |
 | 8 | [NOAA GHCN-Daily, Central Park](https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00094728/detail) | NOAA NCEI | 13,466 days | 1990-01-01 to 2026-11-13 | bad-weather days |
 | 9 | [PPI Construction Materials](https://fred.stlouisfed.org/series/WPUSI012011) | BLS (via FRED) | 442 months | 1990-01 to 2026-10 | material price change |
 | 10 | [NYC construction employment](https://fred.stlouisfed.org/series/SMU36935611500000001) | BLS (via FRED) | 441 months | 1990-01 to 2026-09 | labor market change |
@@ -123,6 +124,19 @@ Row counts, column names and date ranges come from the generated report [`source
 - **What it is:** the official City Planning borough outlines, clipped to the shoreline. GeoJSON: <https://data.cityofnewyork.us/resource/gthc-hcne.geojson>
 - **Measured:** 5 MultiPolygons (Staten Island, Brooklyn, Queens, Manhattan, Bronx), 3,166,888 bytes; properties `borocode`, `boroname`, `shape_area`, `shape_leng`.
 - **Use:** the clickable borough layer in the dashboard. Phase 5 saves a simplified copy to `app_data/` so the deployed app loads quickly.
+
+### 7b. Community Districts (`5crt-au7u`), added Nov 24 for the dashboard's Neighborhoods view
+- **Link:** <https://data.cityofnewyork.us/d/5crt-au7u>. GeoJSON: <https://data.cityofnewyork.us/resource/5crt-au7u.geojson>
+- **What it is:** NYC Department of City Planning community district boundaries, clipped to the shoreline. DCP's description says the city has "59 community districts. There are also 12 Joint Interest Areas (JIAs). The JIAs are major parks and airports and are not contained within any community district."
+  - `boro_cd` is the ID: the first digit is the borough code and the last two are the district or JIA number. The borough codes are 1 Manhattan, 2 Bronx, 3 Brooklyn, 4 Queens and 5 Staten Island.
+- **Measured:** 71 MultiPolygons (59 districts + 12 JIAs), 3,791,565 bytes, data updated 2026-11-02; columns `boro_cd`, `shape_leng`, `shape_area`, `the_geom`.
+- **Use:** `code/10_build_app_data.py` downloads it, saves a simplified copy to `app_data/` (191 KB), and assigns each project to a district:
+  - 1,719 projects by the district shape that contains their exact location.
+  - 433 by the single district named in the dashboard's `community_board` field (422 of them have no exact location).
+  - 1,516 have no known district. The field mostly names only a borough (1,843 projects) or "Citywide" (536).
+- **Caveats:**
+  - JIAs are kept as their own shapes. Projects inside a large park or an airport are not forced into a neighboring district.
+  - No project is placed at a district center: the projects within 100 m of one are real sites, or whole-park projects whose park is a JIA.
 
 ---
 

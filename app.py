@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+from pydeck.types import String
 
 ROOT = Path(__file__).parent
 APP_DATA = ROOT / "app_data"
@@ -29,24 +30,44 @@ BOROUGHS = opt.BOROUGHS                     # same order as the features in app_
 OPEN, FINISHED = "open: still in progress", "finished during tracking"
 GROUP_NAMES = {FINISHED: "Finished during tracking", OPEN: "Still open (slip so far)"}
 
-# Map colors: slip bands from green (on time) to red (late), as the brief asks. Lightness
-# also changes along the ramp, so neighboring bands stay apart for most color-blind viewers.
-SLIP_BANDS = ["Finished earlier", "No change", "Under 10%", "10-25%", "25-50%", "50-100%", "100% or more"]
-BAND_COLORS = ["#1a9850", "#66bd63", "#a6d96a", "#fee08b", "#fdae61", "#d73027", "#a50026"]
-NO_SLIP, NO_SLIP_COLOR = "No measured slip", "#9aa0a6"
+# Map colors: four slip groups. Only late projects should stand out: grey for on time or
+# early, then light orange, orange and red as the delay grows (no green, so no red-green pair).
+SLIP_GROUPS = ["On time or early", "Under 25% late", "25-100% late", "More than double"]
+SLIP_COLORS = ["#8a8f98", "#fdd49e", "#fc8d59", "#d7301f"]
+NOT_MEASURED = "Not measured"
+# Districts use the same hues, blended by value: district medians sit close together (mostly
+# 0-25%), so the four groups alone would paint almost every district the same color.
+DISTRICT_STOPS = [(0, "#fdd49e"), (15, "#fc8d59"), (30, "#d7301f")]   # median slip % -> color
+PICK_RGB = [0, 229, 255]                    # bright cyan: oversight picks while the other projects fade
 # Chart colors: the same series colors as reports/figures (code/charts.py), with separate
 # steps for dark mode; "surface" is Streamlit's page background, used for the ring around dots.
-PALETTE = {"light": {"series": ["#2a78d6", "#eb6834"], "muted": "#898781", "axis": "#c3c2b7", "surface": "#ffffff"},
-           "dark": {"series": ["#3987e5", "#d95926"], "muted": "#898781", "axis": "#4a4a46", "surface": "#0e1117"}}
+# Map colors per theme: a CARTO basemap without place names (they sat on top of the blocks),
+# borough lines and labels that show up on it, and faint colors for unmeasured and faded
+# projects. Borough lines are white on the dark map; white would vanish on the light one.
+CARTO = "https://basemaps.cartocdn.com/gl/{}-nolabels-gl-style/style.json"
+PALETTE = {
+    "light": {"series": ["#2a78d6", "#eb6834"], "muted": "#898781", "axis": "#c3c2b7", "surface": "#ffffff",
+              "basemap": CARTO.format("positron"), "line": [70, 76, 86], "label": [45, 49, 56],
+              "halo": [255, 255, 255], "unmeasured": [150, 154, 160, 70], "faded": [190, 192, 196, 26]},
+    "dark": {"series": ["#3987e5", "#d95926"], "muted": "#898781", "axis": "#4a4a46", "surface": "#0e1117",
+             "basemap": CARTO.format("dark-matter"), "line": [255, 255, 255], "label": [255, 255, 255],
+             "halo": [14, 17, 23], "unmeasured": [150, 154, 160, 60], "faded": [205, 207, 211, 26]},
+}
 
-# Block heights: (column, cap, label). A square-root scale keeps a few mega-projects from
-# flattening everything else; anything at or above the cap gets the full height.
-HEIGHTS = {"Budget": ("total_budget", 1e9, "$1B"),
+# Block heights: (column, cap, label). A square-root scale, capped near the 95th percentile:
+# the few projects above the cap all get the same height instead of towering over the rest.
+HEIGHTS = {"Budget": ("total_budget", 100e6, "$100M"),
            "Planned duration": ("planned_days", 3650, "10 years"),
-           "Slip days": ("slip_days", 1825, "5 years")}
-MAX_HEIGHT_M, MIN_HEIGHT_M = 5000, 30
-SIDE_M = (200, 800)                         # block width: 200 m (short plan) to 800 m (10+ years)
-CITY_VIEW = {"latitude": 40.70, "longitude": -73.92, "zoom": 10.0}
+           "Slip days": ("slip_days", 1095, "3 years")}
+MAX_HEIGHT_M, MIN_HEIGHT_M = 1200, 15
+SIDE_M = (60, 200)                          # block footprint: 60 m (short plan) to 200 m (10+ years)
+BLOCK_ALPHA = 230                           # 90% opaque
+DISTRICT_MAX_HEIGHT_M = 500                 # districts rise only a little, by total budget
+PITCH = 40
+# The five boroughs only: centered a little south of the city's middle, because with a tilted
+# camera the near (bottom) edge of the map covers less ground than the far (top) edge.
+CITY_VIEW = {"latitude": 40.685, "longitude": -73.975, "zoom": 9.85}
+MAP_HEIGHT_PX = 600
 # Streamlit escapes the values it fills into a tooltip, so the formatting lives in the
 # template, and line breaks inside {body} come from white-space: pre-line.
 TOOLTIP = {"html": "<b>{title}</b><br/>{body}",
@@ -91,7 +112,30 @@ def rgb(hex_color):
     return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
 
 
-BAND_RGB = {band: rgb(c) for band, c in zip(SLIP_BANDS, BAND_COLORS)} | {NO_SLIP: rgb(NO_SLIP_COLOR)}
+GROUP_RGB = {group: rgb(c) for group, c in zip(SLIP_GROUPS, SLIP_COLORS)}
+
+
+def district_color(median):
+    """Grey for on time or early; above 0%, blend between the stops (30% or more = red)."""
+    if median <= 0:
+        return GROUP_RGB[SLIP_GROUPS[0]]
+    stops = [(x, rgb(c)) for x, c in DISTRICT_STOPS]
+    for (x0, c0), (x1, c1) in zip(stops, stops[1:]):
+        if median <= x1:
+            t = (median - x0) / (x1 - x0)
+            return [round(a + t * (b - a)) for a, b in zip(c0, c1)]
+    return stops[-1][1]
+
+
+def slip_group(slip_pct):
+    """The map's color group for a slip % (more than double = over 100% of the planned length)."""
+    if pd.isna(slip_pct):
+        return NOT_MEASURED
+    if slip_pct <= 0:
+        return SLIP_GROUPS[0]
+    if slip_pct < 25:
+        return SLIP_GROUPS[1]
+    return SLIP_GROUPS[2] if slip_pct <= 100 else SLIP_GROUPS[3]
 
 
 # --------------------------------------------------------------------- data
@@ -100,13 +144,26 @@ def load_projects():
     p = pd.read_parquet(APP_DATA / "projects.parquet")
     p["borough"] = p["borough"].fillna("Unknown")
     p["phase"] = p["phase"].fillna("Unknown")
-    p["slip_band"] = p["slip_band"].fillna(NO_SLIP)
+    p["slip_group"] = p["slip_pct"].map(slip_group)
     return p
 
 
 @st.cache_data
 def load_boroughs():
     return json.loads((APP_DATA / "boroughs.geojson").read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def load_districts():
+    return json.loads((APP_DATA / "community_districts.geojson").read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def district_budget_cap():
+    """Total budget at which a district reaches full height: the 95th percentile across
+    districts with every project included, so heights compare across filter settings."""
+    p = load_projects()
+    return float(p[p["district"].notna()].groupby("district")["total_budget"].sum().quantile(0.95))
 
 
 @st.cache_data
@@ -130,13 +187,18 @@ def theme():
 
 
 # ------------------------------------------------------------------ filters
-def clicked_borough(state):
-    """Borough the user clicked on the map, or None. The borough layer never changes,
-    so the selected index is a position in BOROUGHS."""
+def clicked_borough(state, districts):
+    """Borough the user clicked on the map (a borough, or a district in the Neighborhoods
+    view), or None. Both layers list their shapes in the same order every run, so the
+    selected index always points at the same shape."""
     if not state:
         return None
-    picked = state.get("selection", {}).get("indices", {}).get("boroughs", [])
-    return BOROUGHS[picked[0]] if picked else None
+    picked = state.get("selection", {}).get("indices", {})
+    if picked.get("boroughs"):
+        return BOROUGHS[picked["boroughs"][0]]
+    if picked.get("districts"):
+        return districts["features"][picked["districts"][0]]["properties"]["borough"]
+    return None
 
 
 def map_key():
@@ -144,14 +206,14 @@ def map_key():
     return f"map-{st.session_state.get('map_version', 0)}"
 
 
-def apply_map_click():
+def apply_map_click(districts):
     """Streamlit reruns the whole script after a click on the map (on_select="rerun").
-    If a borough was clicked, copy it into the sidebar's borough filter, so one filter
-    drives the whole page; this must run before the sidebar widgets are drawn. Then give
-    the map a new key, which clears its selection: Streamlit draws a selected shape fully
-    opaque, which would hide the borough's streets and blocks, and a cleared selection
-    also lets the same borough be clicked again later."""
-    clicked = clicked_borough(st.session_state.get(map_key()))
+    If a borough (or a district) was clicked, copy its borough into the sidebar's borough
+    filter, so one filter drives the whole page; this must run before the sidebar widgets
+    are drawn. Then give the map a new key, which clears its selection: Streamlit draws a
+    selected shape fully opaque, which would hide the streets and blocks under it, and a
+    cleared selection also lets the same borough be clicked again later."""
+    clicked = clicked_borough(st.session_state.get(map_key()), districts)
     if clicked:
         st.session_state["f_borough"] = [clicked]
         st.session_state["map_version"] = st.session_state.get("map_version", 0) + 1
@@ -216,11 +278,11 @@ def apply_filters(p, f, use_borough=True):
 def kpi_row(view, total):
     measured = view[view["slip_pct"].notna()]
     open_slip = measured.loc[measured["status"] == OPEN, "slip_pct"]
-    done_slip = measured.loc[measured["status"] == FINISHED, "slip_pct"]
+    done = measured[measured["status"] == FINISHED]
     cards = st.columns(5)
     cards[0].metric("Projects in view", f"{len(view):,}", border=True,
-                    help=f"Of {total:,} projects with a schedule; {view['lat'].notna().sum():,} of these have "
-                         "a map location.")
+                    help=f"Of {total:,} projects with a schedule; {view['exact_location'].sum():,} of these have "
+                         "an exact map location.")
     cards[1].metric("Finishing late", share((measured["slip_days"] > 0).mean()) if len(measured) else "–",
                     border=True,
                     help=f"Share of the {len(measured):,} projects with a measured slip whose latest finish date "
@@ -228,11 +290,21 @@ def kpi_row(view, total):
     cards[2].metric("Median slip so far, open", f"{open_slip.median():.1f}%" if len(open_slip) else "–",
                     border=True, help=f"Slip as a share of planned length, n = {len(open_slip):,}. A lower "
                                       "bound: these projects have not finished yet.")
-    cards[3].metric("Median slip, finished", f"{done_slip.median():.1f}%" if len(done_slip) else "–",
-                    border=True, help=f"Projects that finished during tracking, n = {len(done_slip):,}. When a "
-                                      "project finishes, its actual date often comes in earlier than its last "
-                                      "forecast (Phase 2).")
+    cards[3].metric("Finished late", share((done["slip_days"] > 0).mean()) if len(done) else "–",
+                    border=True, help=finished_help(done))
     cards[4].metric("Budget in view", money(view["total_budget"].sum()), border=True)
+
+
+def finished_help(done):
+    """Tooltip for the finished-projects card: why it shows a share, not a median."""
+    if done.empty:
+        return "No projects in view finished during tracking."
+    late, early, same = ((done["slip_days"] > 0).mean(), (done["slip_days"] < 0).mean(),
+                         (done["slip_days"] == 0).mean())
+    return (f"Of the {len(done):,} projects in view that finished during tracking, {late:.1%} finished after "
+            f"their first reported date, {early:.1%} before it and {same:.1%} on it, so their median slip "
+            f"({done['slip_pct'].median():.1f}%) says little. Many were first reported less than a year before "
+            "their planned finish, which leaves little time to slip, and final forecasts are often stale (Phase 2).")
 
 
 # ---------------------------------------------------------------------- map
@@ -250,7 +322,7 @@ def scaled(values, cap):
     return np.sqrt((values.clip(lower=0) / cap).clip(upper=1).fillna(0))
 
 
-def project_tip(r, is_pick):
+def project_tip(r, is_pick, others_here):
     """Tooltip body (plain text, one fact per line); the title is the project name."""
     slip = "not measured" if pd.isna(r.slip_pct) else f"{r.slip_pct:+.0f}% of plan ({r.slip_days:+,.0f} days)"
     planned = "unknown" if pd.isna(r.planned_days) or r.planned_days <= 0 else f"{r.planned_days / 365.25:.1f} years"
@@ -258,101 +330,179 @@ def project_tip(r, is_pick):
     lines = [f"{r.managing_agency} · {r.borough} · {r.project_type}",
              f"Phase: {r.phase} · {r.status}",
              f"Budget: {money(r.total_budget)} · Planned length: {planned}",
-             f"Slip: {slip} · Model prediction: {predicted}"]
-    if r.location_spread_m > 1000:
-        lines.append("Multi-site project, shown at the center of its sites")
+             f"Slip: {slip} ({r.slip_group.lower()}) · Model prediction: {predicted}"]
+    if others_here:
+        lines.append(f"{others_here} other project{'s' if others_here > 1 else ''} in view sit on this exact spot")
     if is_pick:
         lines.append("Chosen for extra oversight")
     return "\n".join(lines)
 
 
-def project_blocks(view, height_by, picks, fade_others):
-    """One extruded square per mapped project: width = planned duration, height = the
-    chosen measure, color = slip band. Also returns a slightly bigger 'cage' around each
-    oversight pick, drawn as a blue wireframe, and the picks' centers for a ground ring."""
-    m = view[view["lat"].notna()].copy()
+def project_blocks(view, height_by, picks, fade, colors):
+    """One extruded square per project with an exact location: footprint = planned duration,
+    height = the chosen measure, color = slip group. Projects without a measured slip lie flat
+    and faint. With fading on, the oversight picks turn cyan and everything else nearly vanishes."""
+    m = view[view["exact_location"]].copy()
     side = SIDE_M[0] + (SIDE_M[1] - SIDE_M[0]) * scaled(m["planned_days"], 3650)
     m["polygon"] = squares(m["lon"], m["lat"], side)
     column, cap, _ = HEIGHTS[height_by]
     m["height"] = MIN_HEIGHT_M + MAX_HEIGHT_M * scaled(m[column], cap)
     is_pick = m["pid"].isin(picks)
-    alpha = np.where(is_pick, 255, 60) if fade_others and len(picks) else np.full(len(m), 235)
-    m["color"] = [BAND_RGB[band] + [int(a)] for band, a in zip(m["slip_band"], alpha)]
+    highlight = fade and len(picks) > 0
+    flat = (m["slip_group"] == NOT_MEASURED) & ~(is_pick & highlight)   # no slip to show
+    m.loc[flat, "height"] = MIN_HEIGHT_M
+    if highlight:
+        m["color"] = [PICK_RGB + [255] if pick else colors["faded"] for pick in is_pick]
+    else:
+        m["color"] = [GROUP_RGB[g] + [BLOCK_ALPHA] if g in GROUP_RGB else colors["unmeasured"]
+                      for g in m["slip_group"]]
+    spot = m["lat"].round(5).astype(str) + "," + m["lon"].round(5).astype(str)
+    others_here = m.groupby(spot)["pid"].transform("size") - 1      # e.g. several jobs at one plant
     m["title"] = m["project_name"].astype(str)
-    m["body"] = [project_tip(r, pick) for r, pick in zip(m.itertuples(), is_pick)]
-    cages = m.loc[is_pick, ["lon", "lat", "height"]].copy()
-    cages["polygon"] = squares(cages["lon"], cages["lat"], side[is_pick] + 120)
-    cages["height"] += 120
-    return m[["pid", "polygon", "height", "color", "title", "body"]], cages
+    m["body"] = [project_tip(r, pick, n) for r, pick, n in zip(m.itertuples(), is_pick, others_here)]
+    return m[["pid", "polygon", "height", "color", "title", "body"]], int(is_pick.sum())
 
 
-def borough_layers(geo, counts, selected):
-    """Clickable borough shapes (a faint fill keeps the whole borough clickable), plus a
-    thicker outline around the selected borough. Line widths are in meters with a pixel
-    minimum: with deck.gl's pixel units, these GeoJSON outlines covered the whole map."""
+def borough_layers(geo, counts, selected, colors):
+    """Borough outlines as thin lines on the ground, clickable (a near-invisible fill makes
+    the whole borough clickable), plus a thicker outline around the selected borough. Line
+    widths are in meters with a pixel minimum: with deck.gl's pixel units, these GeoJSON
+    outlines covered the whole map."""
     for feature in geo["features"]:
         props = feature["properties"]
-        props["fill"] = [128, 128, 128, 45 if props["borough"] in selected else 12]
+        props["fill"] = colors["line"] + [24 if props["borough"] in selected else 8]
         props["title"] = props["borough"]
         props["body"] = (f"{counts.get(props['borough'], 0):,} projects match the other filters\n"
                          f"Click to show only {props['borough']}")
     chosen = {"type": "FeatureCollection",
               "features": [f for f in geo["features"] if f["properties"]["borough"] in selected]}
     return [pdk.Layer("GeoJsonLayer", data=geo, id="boroughs", pickable=True, stroked=True, filled=True,
-                      get_fill_color="properties.fill", get_line_color=[128, 128, 128, 170], get_line_width=20,
+                      get_fill_color="properties.fill", get_line_color=colors["line"] + [210], get_line_width=20,
                       line_width_min_pixels=1),
             pdk.Layer("GeoJsonLayer", data=chosen, id="selected-borough", pickable=False, stroked=True,
-                      filled=False, get_line_color=[100, 100, 100, 255], get_line_width=60, line_width_min_pixels=3)]
+                      filled=False, get_line_color=colors["line"] + [255], get_line_width=60,
+                      line_width_min_pixels=2.5)]
+
+
+def borough_labels(geo, colors):
+    """Each borough's name on its main landmass, drawn over everything else (a depth test
+    that always passes), with a halo so it reads on top of blocks."""
+    rows = [{"name": f["properties"]["borough"], "lon": f["properties"]["label_lon"],
+             "lat": f["properties"]["label_lat"]} for f in geo["features"]]
+    return pdk.Layer("TextLayer", data=rows, id="borough-labels", get_position=["lon", "lat"], get_text="name",
+                     get_size=15, get_color=colors["label"] + [255],
+                     font_family=String("Helvetica, Arial, sans-serif"),   # String(): plain text, not an expression
+                     font_weight=700, font_settings={"sdf": True},
+                     outline_width=4, outline_color=colors["halo"] + [255], get_text_anchor=String("middle"),
+                     get_alignment_baseline=String("center"), pickable=False,
+                     parameters={"depthCompare": "always"})
+
+
+def district_layer(districts, view, budget_cap, colors):
+    """Neighborhoods view: one shape per community district, colored by the median slip of
+    its measured projects and raised a little by their total budget. Projects without an
+    exact location count when the City's data names their district."""
+    stats = (view[view["district"].notna()].groupby("district")
+             .agg(projects=("pid", "size"), approximate=("exact_location", lambda s: int((~s).sum())),
+                  budget=("total_budget", "sum"), measured=("slip_pct", "count"), median=("slip_pct", "median")))
+    for feature in districts["features"]:
+        props = feature["properties"]
+        s = stats.loc[props["district"]] if props["district"] in stats.index else None
+        measured = s is not None and s["measured"] > 0
+        props["fill"] = district_color(s["median"]) + [215] if measured else colors["unmeasured"]
+        budget = 0.0 if s is None else float(s["budget"])
+        props["height"] = DISTRICT_MAX_HEIGHT_M * float(np.sqrt(min(budget / budget_cap, 1.0)))
+        props["title"] = props["name"]
+        if s is None:
+            lines = ["No projects in view"]
+        else:
+            approx = f" ({int(s['approximate'])} without an exact location)" if s["approximate"] else ""
+            median = ("no measured projects" if s["measured"] == 0 else
+                      f"{s['median']:+.1f}% (median of {int(s['measured'])} measured projects)")
+            lines = [f"{int(s['projects']):,} projects in view{approx}", f"Total budget: {money(budget)}",
+                     f"Median slip: {median}"]
+        props["body"] = "\n".join(lines + [f"Click to show only {props['borough']}"])
+    return pdk.Layer("GeoJsonLayer", data=districts, id="districts", pickable=True, filled=True, extruded=True,
+                     wireframe=True, get_fill_color="properties.fill", get_elevation="properties.height",
+                     get_line_color=colors["line"] + [90])
 
 
 def view_state(geo, selected):
-    """Fly to a borough when exactly one is selected; otherwise show the whole city."""
+    """Fly to a borough when exactly one is selected; otherwise show the five boroughs."""
     if len(selected) == 1 and selected[0] in BOROUGHS:
         props = geo["features"][BOROUGHS.index(selected[0])]["properties"]
         return pdk.ViewState(latitude=props["center_lat"], longitude=props["center_lon"], zoom=props["zoom"],
-                             pitch=45)
-    return pdk.ViewState(**CITY_VIEW, pitch=45)
+                             pitch=PITCH)
+    return pdk.ViewState(**CITY_VIEW, pitch=PITCH)
 
 
-def legend_html(height_by, ring_color):
-    chip = ('<span style="display:inline-flex;align-items:center;margin:0 12px 4px 0;white-space:nowrap">'
-            '<span style="width:12px;height:12px;border-radius:3px;background:{};margin-right:5px"></span>{}</span>')
-    chips = "".join(chip.format(c, b) for b, c in zip(SLIP_BANDS + [NO_SLIP], BAND_COLORS + [NO_SLIP_COLOR]))
-    ring = (f'<span style="display:inline-flex;align-items:center;white-space:nowrap"><span style="width:12px;'
-            f'height:12px;border-radius:50%;border:2.5px solid {ring_color};margin-right:5px"></span>'
-            'oversight pick (blue ring and outline)</span>')
-    _, _, cap = HEIGHTS[height_by]
-    return (f'<div style="font-size:0.8rem;line-height:1.5">'
-            f'<div><b>Color = slip, % of planned length:</b> {chips}{ring}</div>'
-            f'<div style="opacity:0.75">Width = planned duration. Height = {height_by.lower()} on a square-root '
-            f'scale (full height at {cap} or more).</div></div>')
+def legend_html(mode, height_by, highlight, colors):
+    """One line of color keys, plus a line on what the size of each shape means."""
+    chip = ('<span style="display:inline-flex;align-items:center;margin-left:12px">'
+            '<span style="width:11px;height:11px;border-radius:3px;background:{};{}margin-right:5px"></span>'
+            '{}</span>')
+    if highlight:
+        keys = [chip.format("rgb(0,229,255)", "", "chosen for oversight"),
+                chip.format("rgba(190,192,196,0.45)", "", "everything else (faded)")]
+    elif mode == "Projects":
+        keys = [chip.format(c, "", g.lower()) for g, c in zip(SLIP_GROUPS, SLIP_COLORS)]
+        keys.append(chip.format("transparent", f"border:1px solid {colors['muted']};", "not measured (flat)"))
+    else:
+        ramp = ", ".join(c for _, c in DISTRICT_STOPS)
+        keys = [chip.format(SLIP_COLORS[0], "", "on time or early"),
+                '<span style="display:inline-flex;align-items:center;margin-left:12px">0%<span style="width:110px;'
+                f'height:11px;border-radius:3px;margin:0 6px;background:linear-gradient(to right, {ramp})"></span>'
+                f'{DISTRICT_STOPS[-1][0]}% or more</span>',
+                chip.format("transparent", f"border:1px solid {colors['muted']};", "no measured projects")]
+    label = "Slip, % of planned length:" if mode == "Projects" else "Median slip of the district's projects:"
+    if mode == "Projects":
+        _, _, cap = HEIGHTS[height_by]
+        sizes = (f"Footprint = planned duration (60 to 200 m across). Height = {height_by.lower()} on a "
+                 f"square-root scale; everything at {cap} or more gets the same height.")
+    else:
+        sizes = "Each community district rises a little with the total budget of its projects in view."
+    return (f'<div style="font-size:0.8rem;line-height:1.6"><div style="white-space:nowrap;overflow-x:auto">'
+            f'<b>{label}</b>{"".join(keys)}</div><div style="opacity:0.75">{sizes}</div></div>')
 
 
-def map_section(view, others, geo, f, picks, colors):
-    controls = st.columns([3, 2])
-    height_by = controls[0].segmented_control("Block height", list(HEIGHTS), default="Budget", required=True,
-                                              key="height_by")
-    fade_others = controls[1].toggle("Fade projects not chosen for oversight", value=False, key="fade")
-    blocks, cages = project_blocks(view, height_by, picks, fade_others)
-    blue = rgb(colors["series"][0]) + [255]
-    layers = borough_layers(geo, others["borough"].value_counts().to_dict(), f["boroughs"]) + [
-        pdk.Layer("ScatterplotLayer", data=cages[["lon", "lat"]], id="pick-rings", get_position=["lon", "lat"],
-                  get_radius=700, stroked=True, filled=False, get_line_color=blue, line_width_min_pixels=3,
-                  pickable=False),
-        pdk.Layer("PolygonLayer", data=blocks, id="projects", get_polygon="polygon", extruded=True,
-                  get_elevation="height", get_fill_color="color", pickable=True, auto_highlight=True),
-        pdk.Layer("PolygonLayer", data=cages[["polygon", "height"]], id="pick-cages", get_polygon="polygon",
-                  extruded=True, filled=False, wireframe=True, get_elevation="height", get_line_color=blue,
-                  pickable=False),
-    ]
-    deck = pdk.Deck(layers=layers, initial_view_state=view_state(geo, f["boroughs"]), map_style=None,
-                    tooltip=TOOLTIP)
-    event = st.pydeck_chart(deck, on_select="rerun", selection_mode="single-object", key=map_key(), height=560)
-    st.markdown(legend_html(height_by, colors["series"][0]), unsafe_allow_html=True)
-    st.caption(f"{len(blocks):,} of {len(view):,} projects in view have a map location. "
-               f"{len(cages)} of {len(picks)} oversight picks are on the map in view (blue rings and outlines; "
-               "citywide programs have no single site). Hover over a block for details; click a borough to filter "
-               "the page; use the sidebar to clear it.")
+def map_section(view, others, geo, districts, f, picks, colors):
+    controls = st.columns([1.4, 2, 1.8])
+    mode = controls[0].segmented_control("Map", ["Projects", "Neighborhoods"], default="Projects",
+                                         required=True, key="map_mode")
+    projects_mode = mode == "Projects"
+    height_by = controls[1].segmented_control("Block height", list(HEIGHTS), default="Budget", required=True,
+                                              key="height_by", disabled=not projects_mode)
+    fade = controls[2].toggle("Fade projects not chosen for oversight", value=False, key="fade",
+                              disabled=not projects_mode)
+    if projects_mode:
+        blocks, picks_drawn = project_blocks(view, height_by, picks, fade, colors)
+        layers = borough_layers(geo, others["borough"].value_counts().to_dict(), f["boroughs"], colors) + [
+            pdk.Layer("PolygonLayer", data=blocks, id="projects", get_polygon="polygon", extruded=True,
+                      get_elevation="height", get_fill_color="color", pickable=True, auto_highlight=True)]
+    else:   # the raised districts cover the borough shapes, so only the labels go on top
+        layers = [district_layer(districts, view, district_budget_cap(), colors)]
+    layers.append(borough_labels(geo, colors))
+    deck = pdk.Deck(layers=layers, initial_view_state=view_state(geo, f["boroughs"]), map_provider="carto",
+                    map_style=colors["basemap"], tooltip=TOOLTIP)
+    event = st.pydeck_chart(deck, on_select="rerun", selection_mode="single-object", key=map_key(),
+                            height=MAP_HEIGHT_PX)
+    st.markdown(legend_html(mode, height_by, projects_mode and fade and len(picks) > 0, colors),
+                unsafe_allow_html=True)
+    approximate = int((view["lat"].notna() & ~view["exact_location"]).sum())
+    no_point = int(view["lat"].isna().sum())
+    if projects_mode:
+        picks_text = (f"{picks_drawn} of {len(picks)} oversight picks have an exact location and are shown in cyan."
+                      if fade else "Turn on the fade switch to see the oversight picks.")
+        st.caption(f"{len(blocks):,} of {len(view):,} projects in view have an exact location and are drawn. "
+                   f"{approximate:,} more are mapped only to the middle of sites over 1 km apart (or of a whole large "
+                   f"park) and {no_point:,} have no location; the Neighborhoods view counts them when the City's data "
+                   f"names their district. {picks_text} Hover for details; click a borough to show only it.")
+    else:
+        placed = view[view["district"].notna()]
+        st.caption(f"{len(placed):,} of {len(view):,} projects in view fall in a known community district "
+                   f"({int((~placed['exact_location']).sum()):,} of them without an exact location, placed by the "
+                   "district the City lists). The rest are citywide, borough-wide or unplaced. Hover over a district "
+                   "for details; click one to show only its borough.")
     show_selected_project(event, view)
 
 
@@ -429,7 +579,8 @@ def show_optimizer_result(r, run):
                    "with one more hour.")
     st.caption(f"Chosen from {r['pool']:,} at-risk open projects; solver status {r['status']} (optimality gap "
                f"{r['gap']:.0e}). Effectiveness scales the dollars but never changes which projects are chosen. "
-               "The model always plans citywide, whatever the filters.")
+               "The model always plans citywide, whatever the filters. To see the picks on the map, turn on "
+               "\"Fade projects not chosen for oversight\": they turn cyan.")
 
 
 def picks_table(p, result, run):
@@ -444,7 +595,7 @@ def picks_table(p, result, run):
         "Predicted slip": chosen["predicted_slip_pct"].map(lambda v: f"{v:.0f}%"),
         "Review hours": chosen["total_budget"].map(opt.oversight_hours),
         "Delay avoided": chosen["value"].map(money),
-        "On map": np.where(chosen["lat"].notna(), "yes", "no")})
+        "Exact location": np.where(chosen["exact_location"], "yes", "no")})
     with st.expander(f"The {len(chosen)} projects chosen for extra oversight"):
         st.dataframe(table, hide_index=True, width="stretch")
 
@@ -579,7 +730,8 @@ def control_summary(c):
 
 
 # --------------------------------------------------------------------- page
-def about_section(fit):
+def about_section(fit, p):
+    exact, mapped = int(p["exact_location"].sum()), int(p["lat"].notna().sum())
     with st.expander("About the data, definitions and limitations"):
         st.markdown(f"""
 - **Projects:** 3,668 City capital projects (agency project IDs) with a schedule in the NYC Capital Projects
@@ -590,8 +742,11 @@ def about_section(fit):
 - **Slip %** = (latest forecast or actual finish - first reported finish) / (first reported finish - planned
   start). It is a **lower bound**: tracking starts in May 2023, and schedules appear only once design begins.
   Open and finished projects are shown separately; none are dropped.
-- **Map:** 2,009 projects (55%) have a location from the City's Capital Projects Database; multi-site projects
-  are drawn at the center of their sites.
+- **Map:** {exact:,} projects have an exact location in the City's Capital Projects Database and are drawn as
+  blocks. {mapped - exact:,} more are mapped only to the middle of sites more than 1 km apart (or of a whole large
+  park), and {len(p) - mapped:,} have no location. Those are not drawn; the Neighborhoods view counts them when the
+  City's data names a single community district
+  ([district shapes: NYC Department of City Planning](https://data.cityofnewyork.us/d/5crt-au7u)).
 - **Regression:** our own normal-equation fit on {fit['n']:,} measured projects (R² {fit['r2_train']:.2f};
   on held-out projects its mean error is {fit['test_mae']:.1f} points vs {fit['baseline_mae']:.1f} for always
   guessing the average). It shows what slip is **associated with**, not what causes it.
@@ -606,12 +761,13 @@ def main():
     st.set_page_config(page_title="NYC Capital Project Delays", page_icon=":material/apartment:", layout="wide")
     p = load_projects()
     geo = load_boroughs()
+    districts = load_districts()
     coefs, fit = load_regression()
     control = load_control_chart()
     colors = theme()
 
     st.session_state.setdefault("f_borough", [])
-    apply_map_click()
+    apply_map_click(districts)
     f = sidebar_filters(p)
     view = apply_filters(p, f)
     others = apply_filters(p, f, use_borough=False)      # for the borough tooltips
@@ -626,7 +782,7 @@ def main():
     with optimizer_column:
         result, run = optimizer_panel()
     with map_column:
-        map_section(view, others, geo, f, result["chosen"], colors)
+        map_section(view, others, geo, districts, f, result["chosen"], colors)
         picks_table(p, result, run)
 
     st.subheader("Analyze: what slip is associated with")
@@ -654,7 +810,7 @@ def main():
     st.altair_chart(control_chart(control, colors), width="stretch", height=360)
     st.caption("Citywide (not filtered). Each point compares projects that were open at their previous report. "
                "Solid gray line = average; dotted = classic 3-sigma limits; shaded = Laney p' limits.")
-    about_section(fit)
+    about_section(fit, p)
 
 
 main()

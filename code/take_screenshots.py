@@ -45,10 +45,16 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=True)
-        for scheme in ["light", "dark"]:      # the top of the page, in both themes
-            page = open_app(browser, scheme, 1100)
+        for scheme in ["light", "dark"]:      # the top of the page (down to the map legend), in both themes
+            page = open_app(browser, scheme, 1200)
             page.screenshot(path=OUT / f"dashboard_overview_{scheme}.png")
             page.close()
+
+        page = open_app(browser, "dark", 1100)  # the Neighborhoods view of the map
+        page.get_by_text("Neighborhoods", exact=True).click()
+        page.wait_for_timeout(8000)
+        page.locator("[data-testid='stDeckGlJsonChart']").first.screenshot(path=OUT / "dashboard_neighborhoods.png")
+        page.close()
 
         page = open_app(browser, "light", 3000)  # tall window: every section fits without scrolling
         page.screenshot(path=OUT / "dashboard_analysis.png",
