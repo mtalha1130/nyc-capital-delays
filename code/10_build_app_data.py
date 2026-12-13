@@ -6,7 +6,8 @@ the raw downloads), so this script copies just what app.py needs into app_data/:
                                exact_location and district (see assign_districts)
   boroughs.geojson             official borough outlines, smoothed for drawing (no piers or
                                marsh specks) and simplified to keep the file small
-  community_districts.geojson  DCP community districts (and joint interest areas), simplified
+  community_districts.geojson  DCP community districts (and joint interest areas), smoothed
+                               the same way for drawing
   regression_coefficients.csv  Phase 3 coefficients (written by 08_analyze.py)
   regression_summary.json      Phase 3 fit statistics (written by 08_analyze.py)
   calculator_model.json        the Predict tab's five-input regression (written by 08_analyze.py)
@@ -47,7 +48,7 @@ EXACT_SPREAD_M = 1000
 APP_COLUMNS = ["pid", "project_name", "managing_agency", "project_type", "phase", "borough",
                "lat", "lon", "location_source", "location_spread_m", "status", "is_open",
                "total_budget", "planned_start", "first_reported_finish", "latest_finish", "latest_date_type",
-               "planned_days", "slip_days", "slip_pct", "slip_band", "n_slips",
+               "planned_days", "slip_days", "slip_pct", "slip_band", "n_slips", "first_report_year",
                "predicted_slip_pct", "at_risk", "oversight_selected"]
 SIMPLIFY_DEGREES = 0.0002     # about 20 m: invisible at city zoom, and the file shrinks ~20x
 MAP_SIZE_PX = (1000, 600)     # roughly the dashboard map, used to pick each borough's zoom
@@ -102,8 +103,8 @@ def build_districts():
         is_jia = number > 18           # districts are numbered 1-18 in each borough; JIAs start at 26
         name = (f"{borough} joint interest area {number} (major park or airport)" if is_jia
                 else f"{borough} Community District {number}")
-        shapes[code] = shape(f["geometry"])
-        small = shapely.set_precision(shapes[code].simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
+        shapes[code] = shape(f["geometry"])     # exact shape: used to place projects in districts
+        small = smooth_outline(shapes[code])     # smoothed copy: only for drawing
         features.append({"type": "Feature", "geometry": mapping(small),
                          "properties": {"district": code, "borough": borough, "name": name, "is_jia": is_jia}})
     out = APP_DIR / "community_districts.geojson"
@@ -141,8 +142,10 @@ def smooth_outline(geom):
     than MIN_ISLAND_KM2 are dropped; then the line is simplified. The detailed shoreline drew
     as a jagged, saw-toothed line on the map."""
     opened = geom.buffer(-OUTLINE_OPEN_DEGREES).buffer(OUTLINE_OPEN_DEGREES)
-    parts = [part for part in getattr(opened, "geoms", [opened]) if part.area * KM2_PER_DEGREE2 >= MIN_ISLAND_KM2]
-    kept = shapely.MultiPolygon(parts)
+    parts = [] if opened.is_empty else list(getattr(opened, "geoms", [opened]))
+    big = [part for part in parts if part.area * KM2_PER_DEGREE2 >= MIN_ISLAND_KM2]
+    # a shape made only of slivers or small islands (some marshy parkland) is kept as it was
+    kept = shapely.MultiPolygon(big) if big else geom
     return shapely.set_precision(kept.simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
 
 
