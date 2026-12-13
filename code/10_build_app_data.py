@@ -4,10 +4,12 @@ Streamlit Community Cloud only sees the files in git, and data/ is git-ignored (
 the raw downloads), so this script copies just what app.py needs into app_data/:
   projects.parquet             one row per project, only the columns the app uses, plus
                                exact_location and district (see assign_districts)
-  boroughs.geojson             official borough outlines, simplified to keep the file small
+  boroughs.geojson             official borough outlines, smoothed for drawing (no piers or
+                               marsh specks) and simplified to keep the file small
   community_districts.geojson  DCP community districts (and joint interest areas), simplified
   regression_coefficients.csv  Phase 3 coefficients (written by 08_analyze.py)
   regression_summary.json      Phase 3 fit statistics (written by 08_analyze.py)
+  calculator_model.json        the Predict tab's five-input regression (written by 08_analyze.py)
   control_chart.csv            p-chart data: share of open projects whose finish date
                                slipped at each dashboard release
 
@@ -49,6 +51,10 @@ APP_COLUMNS = ["pid", "project_name", "managing_agency", "project_type", "phase"
                "predicted_slip_pct", "at_risk", "oversight_selected"]
 SIMPLIFY_DEGREES = 0.0002     # about 20 m: invisible at city zoom, and the file shrinks ~20x
 MAP_SIZE_PX = (1000, 600)     # roughly the dashboard map, used to pick each borough's zoom
+# Borough outlines are only drawn, never measured, so they can be cleaner than the shoreline:
+OUTLINE_OPEN_DEGREES = 0.0004 # about 35-45 m: piers and slivers narrower than ~80 m drop out
+MIN_ISLAND_KM2 = 0.3          # marsh islands and specks smaller than this are left off the outline
+KM2_PER_DEGREE2 = 111.32 * 111.32 * math.cos(math.radians(40.7))   # one square degree at NYC's latitude
 
 
 def build_projects(district_shapes):
@@ -129,13 +135,24 @@ def zoom_to_fit(bounds):
     return round(min(zoom_x, zoom_y) - 0.4, 2)
 
 
+def smooth_outline(geom):
+    """A cleaner borough outline for drawing. An "opening" (shrink the shape, then grow it back
+    by the same amount) removes piers and slivers narrower than about 80 m; islands smaller
+    than MIN_ISLAND_KM2 are dropped; then the line is simplified. The detailed shoreline drew
+    as a jagged, saw-toothed line on the map."""
+    opened = geom.buffer(-OUTLINE_OPEN_DEGREES).buffer(OUTLINE_OPEN_DEGREES)
+    parts = [part for part in getattr(opened, "geoms", [opened]) if part.area * KM2_PER_DEGREE2 >= MIN_ISLAND_KM2]
+    kept = shapely.MultiPolygon(parts)
+    return shapely.set_precision(kept.simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
+
+
 def build_boroughs():
     raw = json.loads((cfg.RAW_DIR / "borough_boundaries.geojson").read_text(encoding="utf-8"))
     by_name = {f["properties"]["boroname"]: shape(f["geometry"]) for f in raw["features"]}
     features = []
     for name in BOROUGHS:
         geom = by_name[name]
-        small = shapely.set_precision(geom.simplify(SIMPLIFY_DEGREES, preserve_topology=True), 1e-5)
+        small = smooth_outline(geom)
         min_lon, min_lat, max_lon, max_lat = geom.bounds        # the camera frames the whole borough
         largest = max(geom.geoms, key=lambda part: part.area)   # the label goes on the main landmass,
         label = polylabel(largest, tolerance=0.0005)            # at the point farthest from its edges
@@ -212,9 +229,9 @@ def main():
     print("  projects within 100 m of a borough / district center or representative point:",
           placement_check(p, district_shapes, borough_shapes))
 
-    for name in ["regression_coefficients.csv", "regression_summary.json"]:
+    for name in ["regression_coefficients.csv", "regression_summary.json", "calculator_model.json"]:
         shutil.copy(cfg.PROCESSED_DIR / name, APP_DIR / name)
-    print("copied the Phase 3 regression results")
+    print("copied the Phase 3 regression results and the calculator model")
 
     c = build_control_chart(db.get_engine())
     outside = c[(c["p"] > c["ucl"]) | (c["p"] < c["lcl"])]

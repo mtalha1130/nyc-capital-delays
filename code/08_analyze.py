@@ -7,11 +7,14 @@
    error (MAE) of the model vs. simply predicting the training mean.
 4. Robustness: the same model on other samples and definitions.
 5. Predicted slip % for every project with the needed data (used in Phase 4).
+6. The dashboard's Predict calculator: the same regression with only the five inputs a
+   visitor can enter, scored on the same held-out projects.
 
 Wording rule: results say a factor is *associated with* slip, never that it causes it.
 
 Outputs: docs/analysis_report.md; reports/figures/{spearman,coefficients}_{light,dark}.png;
-MySQL table project_predictions; predicted_slip_pct in data/processed/projects.parquet.
+MySQL table project_predictions; predicted_slip_pct in data/processed/projects.parquet;
+data/processed/calculator_model.json (copied to app_data/ by 10_build_app_data.py).
 
 Run:  python code/08_analyze.py
 """
@@ -62,6 +65,17 @@ LABELS = {
     "log_planned_years": "Planned length (log10 years)",
     "ddc_managed": "Managed by DDC",
 }
+# The dashboard's Predict calculator: the same regression, but only with what a visitor can
+# type in (type, agency, borough, budget, planned length), plus the two tracking controls.
+CALC_NUMERIC = ["log_budget", "log_planned_years"]
+CALC_CATEGORICAL = ["type_group", "agency_group", "borough_group", "first_report_year", "is_open"]
+CALC_REFERENCES = {"type_group": "Parks & recreation", "agency_group": "DPR", "borough_group": "Manhattan",
+                   "first_report_year": 2023, "is_open": False}
+# The calculator holds the tracking controls at one scenario: still open, first reported in
+# 2023 (the first dashboard year). Those projects were watched the longest, so their slip so
+# far is the closest the data gets to a final slip.
+CALC_SCENARIO = {"first_report_year": 2023, "is_open": True}
+SIMILAR_K = 20                  # the "most similar past projects" rule it is compared with
 
 report = Report()
 
@@ -210,6 +224,73 @@ def robustness(d):
             row[LABELS[c].split(" (")[0]] = f"{coef:+.2f}{'*' if p < 0.05 else ''}"
         rows.append(row)
     return pd.DataFrame(rows).set_index("model")
+
+
+# -------------------------------------------------------------- calculator
+def fit_calculator(train):
+    return fit_model(train, numeric=CALC_NUMERIC, categorical=CALC_CATEGORICAL, references=CALC_REFERENCES,
+                     flags={})
+
+
+def similar_projects_estimate(train, test, k=SIMILAR_K):
+    """For comparison only: estimate each test project by the median (capped) slip of the k
+    most similar training projects: same type and status, closest in log budget and log
+    planned length (distances measured in standard deviations)."""
+    sd = train[CALC_NUMERIC].std().to_numpy()
+    y = train["slip_pct"].clip(*reg.winsor_limits(train["slip_pct"]))
+    estimates = []
+    for _, row in test.iterrows():
+        pool = train[(train["type_group"] == row["type_group"]) & (train["is_open"] == row["is_open"])]
+        if len(pool) < k:                                # a rare type: any project with the same status
+            pool = train[train["is_open"] == row["is_open"]]
+        here = row[CALC_NUMERIC].astype(float).to_numpy()
+        distance = (((pool[CALC_NUMERIC].astype(float) - here) / sd) ** 2).sum(axis=1)
+        estimates.append(y.loc[distance.nsmallest(k).index].median())
+    return np.array(estimates)
+
+
+def plain(v):
+    """numpy numbers and flags -> plain Python values, which json can save."""
+    return v.item() if hasattr(v, "item") else v
+
+
+def calculator_model(d, train, test):
+    """Score the calculator on the held-out projects (fit on train only), then refit it on
+    every measured project for the app. Returns what the app needs, as plain JSON values."""
+    held = fit_calculator(train)
+    y_test = test["slip_pct"].clip(*held["y_limits"]).to_numpy()
+    estimate = predict(held, test)
+    errors = y_test - estimate                           # actual minus estimate
+    baseline = np.full(len(test), held["y"].mean())
+    is_open = test["is_open"].to_numpy(dtype=bool)
+    in_scenario = is_open & (test["first_report_year"] == CALC_SCENARIO["first_report_year"]).to_numpy()
+    similar = similar_projects_estimate(train, test)
+
+    model = fit_calculator(d)
+    spec = model["spec"]
+    everyone = predict(model, d.assign(**CALC_SCENARIO))   # every project, scored as if in the scenario
+    return {
+        "spec": {"numeric": CALC_NUMERIC,
+                 "limits": {c: [float(v) for v in spec["limits"][c]] for c in CALC_NUMERIC},
+                 "means": {c: float(spec["means"][c]) for c in CALC_NUMERIC},
+                 "sds": {c: float(spec["sds"][c]) for c in CALC_NUMERIC},
+                 "levels": {c: [plain(v) for v in spec["levels"][c]] for c in CALC_CATEGORICAL},
+                 "references": CALC_REFERENCES},
+        "columns": model["columns"],
+        "coefficients": [float(b) for b in model["b"]],
+        "y_limits": [float(v) for v in model["y_limits"]],
+        "scenario": CALC_SCENARIO,
+        "n": len(model["y"]),
+        "holdout": {"n": len(test), "mae": reg.mae(y_test, estimate), "baseline_mae": reg.mae(y_test, baseline),
+                    "r2": float(reg.r_squared(y_test, estimate)),
+                    "error_q25": float(np.percentile(errors, 25)), "error_q75": float(np.percentile(errors, 75)),
+                    "scenario_n": int(in_scenario.sum()),
+                    "scenario_mae": reg.mae(y_test[in_scenario], estimate[in_scenario]),
+                    "open_n": int(is_open.sum()), "open_mae": reg.mae(y_test[is_open], estimate[is_open]),
+                    "similar_k": SIMILAR_K, "similar_mae": reg.mae(y_test, similar),
+                    "similar_open_mae": reg.mae(y_test[is_open], similar[is_open])},
+        "scenario_estimates": sorted(round(float(v), 2) for v in everyone),   # for the app's percentile rank
+    }
 
 
 # ------------------------------------------------------------------ charts
@@ -389,6 +470,36 @@ def report_validation(holdout, cv):
     report.line()
 
 
+def report_calculator(calc):
+    h = calc["holdout"]
+    report.line("## 8. Calculator model (the dashboard's Predict tab)")
+    report.line()
+    report.line("The dashboard's calculator is the same normal-equation regression with only what a visitor can "
+                "enter: project type, managing agency (agencies with 20+ measured projects; the rest are \"Other\"), "
+                "borough, budget and planned length. The first-report year and the open flag stay in the model so "
+                "tracking time is accounted for, and the calculator holds them at one scenario: **still open, first "
+                "reported in 2023**, the projects watched the longest. Its answer is slip so far, so it is a lower "
+                f"bound. n = {calc['n']:,}; {len(calc['columns'])} coefficients.")
+    report.line()
+    report.line(f"Held-out check (same 80/20 split, {h['n']} test projects): mean absolute error {h['mae']:.1f} "
+                f"points vs {h['baseline_mae']:.1f} for always predicting the training mean "
+                f"({pct(1 - h['mae'] / h['baseline_mae'])} lower); test R2 = {h['r2']:.3f}. On the "
+                f"{h['scenario_n']} test projects in the scenario (open, first reported in 2023) the error is "
+                f"{h['scenario_mae']:.1f}. Half of the held-out errors (actual minus estimate) lie between "
+                f"{h['error_q25']:+.1f} and {h['error_q75']:+.1f} points; the app shows that band as the typical range.")
+    report.line()
+    report.line(f"Comparison: estimating each test project by the median slip of the {h['similar_k']} most similar "
+                "training projects (same type and status, closest budget and planned length) gives a held-out error "
+                f"of {h['similar_mae']:.1f} ({h['similar_open_mae']:.1f} on the {h['open_n']} open test projects, vs "
+                f"{h['open_mae']:.1f} for the regression). That rule is more accurate overall but ignores agency and "
+                "borough. The app uses the regression, so every input counts, and lists the most similar past "
+                "projects under its estimate as evidence.")
+    report.line()
+    terms = pd.DataFrame({"term": [LABELS.get(c, c) for c in calc["columns"]],
+                          "coefficient (points)": [f"{b:+.2f}" for b in calc["coefficients"]]})
+    report.table(terms.set_index("term"))
+
+
 # -------------------------------------------------------------------- main
 def main():
     m, d, dropped = load()
@@ -418,6 +529,8 @@ def main():
                    "test_r2": holdout["test R2"], "test_mae": holdout["model MAE"],
                    "baseline_mae": holdout["baseline MAE (training mean)"]}
     (cfg.PROCESSED_DIR / "regression_summary.json").write_text(json.dumps(fit_summary, indent=2), encoding="utf-8")
+    calc = calculator_model(d, train, test)
+    (cfg.PROCESSED_DIR / "calculator_model.json").write_text(json.dumps(calc, indent=2), encoding="utf-8")
 
     report.line("## 5. Robustness: exposure coefficients across model variants")
     report.line()
@@ -449,6 +562,8 @@ def main():
     report.line("- `reports/figures/spearman_{light,dark}.png`: Spearman correlations (section 2).")
     report.line("- `reports/figures/coefficients_{light,dark}.png`: numeric coefficients with 95% intervals (section 3).")
     report.line("- `reports/figures/slip_by_type_{light,dark}.png`: project-type and DDC coefficients (section 3).")
+    report.line()
+    report_calculator(calc)
     report.save(cfg.DOCS_DIR / "analysis_report.md")
     print("Wrote docs/analysis_report.md")
 
