@@ -1,6 +1,6 @@
 # Progress Report
 
-*Status as of Monday, November 23, 2026, at the end of Phase 6 (Report).*
+*Status as of Sunday, December 13, 2026: all six phases are done, and the app has been redesigned around one question.*
 
 **Status.** All six phases are complete, three weeks ahead of the December 14 target.
 - **Phase 6, report:**
@@ -13,15 +13,26 @@
   - Four slip colors, borough outlines and names on a basemap without place names, and a camera framed on the five boroughs.
   - A new Neighborhoods view shows community districts.
   - The "median slip, finished" card (0.0%) became "finished late" (45.8%). Finished projects split 45.8% late, 46.4% early and 7.7% on time, so the median hid the picture.
+- **App redesign (Dec 12–13)**, planned in [`plans/app_redesign_plan.md`](../plans/app_redesign_plan.md): the app now answers one question, "How late will a NYC capital project finish?", in five tabs.
+  - **Predict:**
+    - A calculator built on our own regression, refit on five inputs. On 429 held-out projects it misses by 17.7 points vs 21.8 for guessing the average.
+    - It gives slip so far after about three years of tracking, a rank against tracked projects, a typical range, and the 20 most similar real projects.
+  - **Map:** three filters, plus dark-map colors where the latest projects are the brightest. Outlines are thin and smoothed, and nothing is capped at $100M.
+  - **Where to step in:**
+    - Plain units: 17 projects cover 21.1% of at-risk delay, 446 project-months.
+    - A "Why this project?" panel: 9 of the 17 are there for the borough minimum.
+    - No effectiveness slider. The control chart sits at the end of this tab.
+  - **What's linked to delays:** agency grouped bars and the regression's held-out accuracy.
+  - **Checks:** `code/check_app.py` recomputes every number on screen independently: 0 problems. It also passes on a copy with only the tracked files.
 - **Phase 5, control:** an interactive Streamlit dashboard (`app.py`).
   - **Map:** 3D project blocks, colored by slip and sized by planned length. Height switches between budget, duration and slip days. Clicking a borough filters the whole page.
   - **Panels:** KPI cards, slip by agency, our regression, and a live PuLP optimizer panel whose picks are outlined on the map.
   - **Data:** it runs from a small tracked `app_data/` folder, so it needs no MySQL and can be hosted free on Streamlit Community Cloud.
   - **Control chart:** at each release, on average 29.2% of open projects show a later finish date. All 9 releases fall outside classic p-chart limits, which are only a few points wide with about 1,500 projects per release. None falls outside Laney p′ limits, which allow for the extra release-to-release variation ([Minitab](https://support.minitab.com/minitab/help-and-how-to/quality-and-process-improvement/control-charts/supporting-topics/understanding-attributes-control-charts/overdispersion-and-underdispersion), [Laney in Quality Digest](https://www.qualitydigest.com/sept07/departments/what_works.shtml)). Slipping is the system's normal behavior, so reducing it takes a process change.
 - **Phase 4, improve:** a PuLP 4.2 model chooses which of 648 open, at-risk projects get extra oversight under a staff-hour budget, with borough minimums and agency caps.
-  - With the default assumptions (2,000 staff hours, 15% effectiveness), it picks 17 projects and avoids $224.9M of budget-weighted delay.
-  - That is 8.5% more than a sensible rule of thumb.
-  - One extra staff hour is worth about $106,000 at the margin.
+  - With the default assumptions (2,000 staff hours, 15% effectiveness), it picks 17 projects that cover 21.1% of the at-risk projects' budget-weighted predicted delay. They are predicted to run 446 project-months late, and about 67 are avoided if oversight trims 15%.
+  - On the model's score that is 8.5% better than a sensible rule of thumb. The score is a ranking in dollar units, not money saved.
+  - 100 more staff hours would cover 0.7 points more.
   - Details: [`optimization_report.md`](optimization_report.md).
 - **Phase 3, analyze:** each project's exposure to weather, prices, supply chain, jobs and nearby permits is measured over its planned window. Spearman correlations and our own normal-equation regression are done.
   - The regression is cross-checked against numpy and statsmodels, matching to about 1e-13.
@@ -67,6 +78,7 @@
 | 8 | Phase 4, Improve: PuLP oversight model, sensitivity analysis | Dec 7 | ✅ Done (Nov 22) | [`optimization_report.md`](optimization_report.md), `code/optimizer.py` |
 | 9 | Phase 5, Control: 3D dashboard, deployed | Dec 11 | ✅ Built and tested (Nov 23); deploy after the merge to main | `app.py`, `app_data/`, `code/10_build_app_data.py` |
 | 10 | Phase 6, Report: README, one-page status report | Dec 14 | ✅ Done (Nov 23) | [`README.md`](../README.md), [`reports/status_report.md`](../reports/status_report.md) |
+| 11 | App redesign: one question, five tabs, label check | Dec 14 | ✅ Built and checked (Dec 13); your review, then deploy | [`plans/app_redesign_plan.md`](../plans/app_redesign_plan.md), `app_tabs/`, `code/check_app.py` |
 | – | Stretch: COVID difference-in-differences; NYT news counts | only if ahead | Not started | |
 
 ## red flags
@@ -86,11 +98,14 @@
 | 10 | Optimizer assumptions | Effectiveness, hours per project, staff hours and caps are assumptions, not measurements; budget weighting favors large projects | Every assumption is an input with a stated default. The sensitivity analysis shows how results move, and a days-only weighting is shown for comparison (done) |
 | 11 | Oversight picks off the map | 9 of the 17 default picks are citywide programs with no single location | The dashboard says how many picks are on the map, and lists all picks in a table (done) |
 | 12 | Free hosting | PuLP 4.2 needs Python 3.12 or newer | Community Cloud defaults to Python 3.12 ([Streamlit docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)); every pinned package has Linux wheels (checked) |
+| 13 | The calculator's answer could be read as a forecast | It estimates slip so far after about three years of tracking for projects like the input (a lower bound), and misses by 17.7 points on average | The app says so next to the number, and shows the typical range, the tested accuracy and 20 similar real projects (done) |
+| 14 | Nothing has been pushed yet | Employers can't open the app | Push `talha`, merge, then deploy on Community Cloud (your call after reviewing the app) |
 
 ## next steps
 
 The plan follows Six Sigma DMAIC (full plan: [`plans/project_plan.md`](../plans/project_plan.md)). Every phase is done; what remains:
-- **Deploy the dashboard:**
+- **Review the redesigned app**, then decide how to deploy it.
+- **Deploy the app:**
   - After the `talha` branch is merged to `main`, create the app on Streamlit Community Cloud from `app.py`. The default Python 3.12 works.
   - Then add the live link at the top of the README.
 - **Stretch, only if time allows:** the COVID difference-in-differences comparison and NYT news counts.

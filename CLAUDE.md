@@ -129,13 +129,29 @@ Phase 6 - Report:
   - Screenshots and click tests: Playwright, installed in the venv as a dev-only tool and not in `requirements.txt`, with `channel="msedge"` (the installed Edge).
   - Map design, per the user's Nov 24 request:
     - Blocks are drawn only for projects with an exact location (`exact_location`: every mapped site within 1 km of the point; 1,742 projects). Never draw approximate locations as blocks.
-    - Footprints run 60–200 m (square root of planned duration), opacity 0.9, height capped near the 95th percentile.
-    - Four slip colors: grey `#8a8f98` (on time or early), `#fdd49e` (under 25% late), `#fc8d59` (25–100%), `#d7301f` (more than double). No green.
+    - Footprints run 60–200 m (square root of planned duration), opacity 0.9. Since Dec 13, budget heights scale up to the largest drawn budget (no $100M cap).
+    - Four slip colors, light map: grey `#8a8f98` (on time or early), `#fdd49e` (under 25% late), `#fc8d59` (25–100%), `#d7301f` (more than double). No green. The dark map has its own steps (Dec 13): `#464b53`, `#7f5a33`, `#c76a2a`, `#ff7d7d`. Their lightness rises with delay, so the worst is the brightest.
     - CARTO no-label basemap matched to the theme. Borough lines are white on the dark map and dark grey on the light one, with TextLayer labels.
-    - Picks turn cyan only when "Fade projects not chosen for oversight" is on (off by default).
+    - Picks turn cyan only when the "Show oversight picks" switch is on (off by default).
     - The Neighborhoods view uses DCP community districts (`5crt-au7u`, in `app_data/`).
   - pydeck turns plain strings into JavaScript expressions (`"@@=..."`). Wrap literal string props such as `font_family` or a text anchor in `pydeck.types.String(...)`.
 - Phase 6 (report):
   - To refresh the README screenshots, start the app with `--client.toolbarMode minimal`, then run `code/take_screenshots.py <url>`.
   - The README and `reports/status_report.md` quote numbers from the generated reports and `app_data/`. Re-check them if the pipeline is re-run.
-- Charts: use `code/charts.py`, which saves each figure in light and dark versions to `reports/figures/`. Series colors come in fixed order: blue `#2a78d6`, then orange `#eb6834` (dark: `#3987e5`, `#d95926`). Never a second y-axis; text in neutral ink. Node isn't installed, so the dataviz palette validator can't run here.
+- Charts: use `code/charts.py`, which saves each figure in light and dark versions to `reports/figures/`. Series colors come in fixed order: blue `#2a78d6`, then orange `#eb6834` (dark: `#3987e5`, `#d95926`). Never a second y-axis; text in neutral ink. Node isn't installed, so the dataviz palette validator can't run here; palettes were checked with scratch Python OKLab and color-vision-deficiency code instead.
+- App redesign (Dec 12–13; plan in `plans/app_redesign_plan.md`, agreed with the user in a /grillme session):
+  - The app answers one question, "How late will a NYC capital project finish?". `app.py` holds the header and five tabs; each tab is a module in `app_tabs/`.
+  - Tabs:
+    - `st.tabs(..., key="tab", on_change="rerun", bind="query-params")` plus `if tab.open:`, so only the open tab runs.
+    - `?tab=<label>` opens a tab directly (used by AppTest and the screenshot script).
+    - Streamlit forgets a widget's value when the widget isn't drawn, so `common.keep_widget_state` writes every input back into session state at the top of each run. Widgets are created with a key and no default.
+  - Calculator:
+    - `08_analyze.py` (CALC_*) refits our regression on type, agency, borough, budget and planned length, plus first-report year and the open flag. It writes `calculator_model.json`.
+    - The app holds the scenario at "open, first reported 2023". Held-out MAE is 17.7 vs 21.8; the middle half of errors runs from −14.7 to +12.0.
+    - The similar-projects evidence must come from the same cohort (open, first reported 2023). Mixing cohorts made the evidence contradict the estimate.
+  - Optimizer:
+    - The objective is a ranking score in dollar units, never "money saved". Show plain units: share of at-risk delay covered, project-months, and coverage gained per 100 more hours.
+    - There is no effectiveness slider, because e never changes the picks.
+  - Outlines: `smooth_outline` in `10_build_app_data.py` (an opening of about 40 m, with islands under 0.3 km² dropped) is for drawing only. District assignment still uses the exact shapes.
+  - Checks: after any app change, run `python code/check_app.py`. It opens every tab with AppTest and recomputes each number on screen independently; it must report 0 problems.
+  - A running Streamlit server does not reliably reload changed `app_tabs/` modules, so restart it before taking screenshots.

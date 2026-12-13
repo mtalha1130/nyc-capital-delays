@@ -369,3 +369,34 @@ Sunday morning: you review, I fix what you flag, and it's done around noon.
    Pushing, merging and deploying are yours; I never push. If you deploy, I add the link to the README.
 2. **Borough minimum of 3:** it decides 9 of the 17 picks. It stays at 3 unless you want to revisit it (that
    would change the Phase 4 numbers).
+
+## As built (December 13, 2026)
+
+Built overnight as planned, in commits on `talha`. Where the build differs from the plan above, and why:
+
+- **Similar projects come from the estimate's own cohort.** They are still open and were first reported in
+  2023.
+  - The first version mixed cohorts. Projects first reported in 2025 have barely had time to slip (median
+    0%), so for a typical Parks project the evidence read "+1%" under an estimate of "14 months late".
+  - With the same cohort, the 20 similar projects average +24%, against an estimate of +23%.
+  - The "First reported" column was dropped, since every row is now 2023; "Phase" replaced it.
+- **The headline is worded as an average:** "the model's average for projects like this". A regression
+  estimates a mean, and slip is skewed: the mean runs above the median.
+- **"With 100 more staff hours" is +0.7 points**, from re-solving the yes/no model. The grilling's "about 1
+  point" came from the LP shadow price.
+- **District shapes are smoothed for drawing too.** The Neighborhoods view showed the same saw-toothed piers.
+  Project-to-district assignment still uses the exact shapes, and its counts are unchanged (1,719 / 433 /
+  1,516).
+- **`code/09_optimize.py` was updated** (it was the second cut): the report and both charts now use plain
+  units (coverage share, project-months, coverage points per 100 hours). The picks and the score are
+  unchanged.
+- **Checks:**
+  - `code/check_app.py` reports 0 problems across all five tabs, and also passes on a copy with only the
+    tracked files.
+  - Screenshots in light and dark mode were reviewed after each round of fixes:
+    - the "446 project-months" card was cut off
+    - the "Why picked" column was off-screen
+    - the agency axis ticks were too dense
+    - the typical-range wording was unclear
+  - All four were fixed.
+- **Nothing was cut** from the plan.

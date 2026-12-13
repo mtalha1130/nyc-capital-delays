@@ -141,6 +141,12 @@
   - Screenshots come from `code/take_screenshots.py` (Playwright with the installed Edge; dev only).
   - `requirements.txt` now also pins `altair`, which `app.py` imports.
 
+### After Phase 6: app redesign (Dec 12–13)
+- The dashboard became a five-tab app around one question, "How late will a NYC capital project finish?".
+  - It adds a Predict calculator: our regression refit on five inputs, tested on the same held-out projects.
+  - It reports the optimizer in plain units, and `code/check_app.py` checks every label against its number.
+- Plan, decisions and an "as built" section: [`app_redesign_plan.md`](app_redesign_plan.md).
+
 ## Timeline
 
 | Week | Dates | Work | Exit check |
