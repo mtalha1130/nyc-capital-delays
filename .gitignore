@@ -10,3 +10,7 @@ __pycache__/
 # Secrets (API keys, database passwords) - never commit these
 .env
 .streamlit/secrets.toml
+
+# Claude Code's project brief: kept on this computer only, not on GitHub
+# (removed from main on Nov 17; untracked on talha on Dec 14)
+CLAUDE.md
