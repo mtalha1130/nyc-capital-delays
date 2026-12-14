@@ -1,0 +1,64 @@
+raw_phase,rows,phase,stage
+(Cancelled),788,Cancelled / Inactive,cancelled
+(Inactive),523,Cancelled / Inactive,cancelled
+(Terminated),59,Cancelled / Inactive,cancelled
+(Defaulted),28,Cancelled / Inactive,cancelled
+(cancelled),28,Cancelled / Inactive,cancelled
+(Withdrawn),25,Cancelled / Inactive,cancelled
+(Funding Withdrawn),5,Cancelled / Inactive,cancelled
+(Defunded),5,Cancelled / Inactive,cancelled
+Cancelled,3,Cancelled / Inactive,cancelled
+(Rescinded),2,Cancelled / Inactive,cancelled
+(CANCELLED),1,Cancelled / Inactive,cancelled
+Close-out,5681,Close-out,closing
+(Closeout),31,Close-out,closing
+(Completed),4854,Completed,finished
+Closed,4,Completed,finished
+Construction,14173,Construction,active
+(Construction),44,Construction,active
+CONSTRUCTION,2,Construction,active
+Construction Procurement,7178,Construction Procurement,active
+Construction procurement,70,Construction Procurement,active
+(Pre-construction phase),2,Construction Procurement,active
+Design,13003,Design,active
+(Design),54,Design,active
+(Design Built),233,Design-Build,active
+(Design Build),56,Design-Build,active
+(Pending),12145,Not a construction phase,other
+(Partner-managed),1388,Not a construction phase,other
+(Requirements Contract),1081,Not a construction phase,other
+(Pass-Through Fund),496,Not a construction phase,other
+(Lump Sum),446,Not a construction phase,other
+(Equipment),309,Not a construction phase,other
+(Funding Agreement),184,Not a construction phase,other
+(Job Order Contract),167,Not a construction phase,other
+(Consultant Services),166,Not a construction phase,other
+(Holding Code),160,Not a construction phase,other
+(Capitally Ineligible),52,Not a construction phase,other
+(Transferred),51,Not a construction phase,other
+(IT Project),30,Not a construction phase,other
+(Real Estate Transaction),22,Not a construction phase,other
+(Land Acquisition),20,Not a construction phase,other
+(IFA),18,Not a construction phase,other
+(Fundraising),16,Not a construction phase,other
+(PRE-Lease),15,Not a construction phase,other
+(Property Acquisition),14,Not a construction phase,other
+(Expense),14,Not a construction phase,other
+(Non Capital Fund),10,Not a construction phase,other
+(Land Purchase),7,Not a construction phase,other
+(Not Fully Funded),6,Not a construction phase,other
+(Security Project),2,Not a construction phase,other
+(Pre-LEASE),1,Not a construction phase,other
+(N/a),1,Not a construction phase,other
+(Overall Misc),1,Not a construction phase,other
+(FMSID Changed),1,Not a construction phase,other
+(partner-managed),1,Not a construction phase,other
+(Project Renamed),1,Not a construction phase,other
+(On-Hold),464,On Hold,on hold
+(On-hold),304,On Hold,on hold
+On Hold,8,On Hold,on hold
+(On Hold),1,On Hold,on hold
+Pre-Design,8685,Pre-Design,active
+(Pre-Design),5485,Pre-Design,active
+(Initiation),86,Pre-Design,active
+(Scope Development),3,Pre-Design,active

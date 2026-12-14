@@ -1,0 +1,7 @@
+# Streamlit settings for the dashboard (safe to commit: no secrets here).
+# Blue accent in both themes: Streamlit's default red would read as "late" next to the map colors.
+[theme.light]
+primaryColor = "#2a78d6"
+
+[theme.dark]
+primaryColor = "#3987e5"
